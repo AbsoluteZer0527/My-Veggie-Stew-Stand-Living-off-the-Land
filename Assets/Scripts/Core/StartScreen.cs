@@ -54,6 +54,7 @@ public sealed class StartScreen : MonoBehaviour
     IEnumerator StartGame()
     {
         yield return CloseCurtain();
+        if (AudioManager.Instance) yield return AudioManager.Instance.FadeTransitionAudio(false);
         CurtainTransition.LoadCoveredScene(firstScene);
     }
 

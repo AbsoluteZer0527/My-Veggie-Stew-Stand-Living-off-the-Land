@@ -45,8 +45,16 @@ public sealed class CurtainTransition : MonoBehaviour
     IEnumerator RevealScene()
     {
         yield return Shut(false);
-        yield return null;
+        yield return WaitForDestination();
         yield return Open();
+        if (AudioManager.Instance) yield return AudioManager.Instance.FadeTransitionAudio(true);
+    }
+
+    IEnumerator WaitForDestination()
+    {
+        yield return null;
+        var forest = FindAnyObjectByType<ForestGenerator>();
+        while (forest && !forest.IsReady) yield return null;
     }
 
     // startClosed: skip the closing animation and begin fully shut (e.g. coming from the black night screen).
@@ -105,6 +113,7 @@ public sealed class CurtainTransition : MonoBehaviour
         overlay.gameObject.SetActive(true);
         if (EventSystem.current) EventSystem.current.SetSelectedGameObject(null);
         var hold = new WaitForSecondsRealtime(secondsPerFrame);
+        float previousTimeScale = Time.timeScale;
         try
         {
             if (startClosed)
@@ -119,7 +128,13 @@ public sealed class CurtainTransition : MonoBehaviour
                     yield return hold;
                 }
             }
-            if (sceneName != null) yield return SceneManager.LoadSceneAsync(sceneName);
+            if (sceneName != null)
+            {
+                if (AudioManager.Instance) yield return AudioManager.Instance.FadeTransitionAudio(false);
+                Time.timeScale = 0f;
+                yield return SceneManager.LoadSceneAsync(sceneName);
+                yield return WaitForDestination();
+            }
             whenClosed?.Invoke();
             // Keep the cover through the destination's first render.
             yield return null;
@@ -129,11 +144,13 @@ public sealed class CurtainTransition : MonoBehaviour
                 curtain.sprite = frames[i];
                 yield return hold;
             }
+            if (AudioManager.Instance) yield return AudioManager.Instance.FadeTransitionAudio(true);
         }
         finally
         {
             overlay.gameObject.SetActive(false);
             active = null;
+            Time.timeScale = previousTimeScale;
         }
     }
 }

@@ -1,3 +1,5 @@
+using System.Collections;
+using UnityEngine.AI;
 using System.Collections.Generic;
 using Unity.AI.Navigation;
 using UnityEngine;
@@ -7,9 +9,11 @@ public class ForestGenerator : MonoBehaviour
     public const int Wall = 0, Corridor = 1, Room = 2;
 
     [Header("Layout (in tiles)")]
-    public int width = 41;                         // odd numbers; even gets bumped up by 1
+    public int width = 41;                         // rounded up to fit whole maze passages
     public int height = 41;
-    public float tileSize = 4f;                    // corridor width in world units
+    [Min(1), Tooltip("Maze passage width in tiles. Walls between passages remain one tile thick.")]
+    public int corridorWidth = 2;
+    public float tileSize = 4f;                    // one tile in world units
     public float wallHeight = 4f;
     [Range(0f, 1f)] public float loopChance = 0.1f; // extra openings so the maze has loops
     public int roomCount = 25;
@@ -63,28 +67,51 @@ public class ForestGenerator : MonoBehaviour
     readonly List<Vector3> used = new();
     readonly List<Vector2Int> roomTiles = new(), corridorTiles = new(), floorTiles = new();
     System.Random rng;
+    NavMeshData generatedNavMesh;
 
-    void Start()
+    void OnDestroy()
+    {
+        if (navSurface) navSurface.RemoveData();
+        if (generatedNavMesh) Destroy(generatedNavMesh);
+    }
+
+    public bool IsReady { get; private set; }
+
+    IEnumerator Start()
     {
         AudioManager.Instance?.PlayMusic("huntingMusic", resumeFromLast: true);
-        if (width % 2 == 0) width++;
-        if (height % 2 == 0) height++;
+        corridorWidth = Mathf.Max(1, corridorWidth);
+        int stride = corridorWidth + 1;
+        width = Mathf.Max(stride + 1, Mathf.CeilToInt((width - 1f) / stride) * stride + 1);
+        height = Mathf.Max(stride + 1, Mathf.CeilToInt((height - 1f) / stride) * stride + 1);
 
         var gm = GameManager.I;
         rng = new System.Random(gm != null ? gm.ForestSeed : 12345);
 
         GenerateLayout();
-        BuildWalls();
+        yield return BuildWalls();
         PlaceDoor();
         if (ground)
         {
             ground.position = Vector3.zero;
             ground.localScale = new Vector3(width * tileSize / 10f, 1f, height * tileSize / 10f);
         }
-        SpawnTrees();
-        SpawnBushes();
-        if (navSurface) navSurface.BuildNavMesh();   // after walls + vegetation exist
-        SpawnCreatures(gm);
+        yield return SpawnTrees();
+        yield return SpawnBushes();
+        if (navSurface)
+        {
+            Physics.SyncTransforms();
+            navSurface.RemoveData();
+            generatedNavMesh = new NavMeshData(navSurface.agentTypeID);
+            generatedNavMesh.position = navSurface.transform.position;
+            generatedNavMesh.rotation = navSurface.transform.rotation;
+            yield return navSurface.UpdateNavMesh(generatedNavMesh);
+            navSurface.navMeshData = generatedNavMesh;
+            navSurface.AddData();
+        }
+        yield return SpawnCreatures(gm);
+        yield return null; // Allow the spawned components to finish Start.
+        IsReady = true;
     }
 
     // ---------------- Layout ----------------
@@ -92,11 +119,12 @@ public class ForestGenerator : MonoBehaviour
     {
         var t = new int[width, height];
 
-        // 1) Maze: random depth-first walk over the odd/odd tiles
+        // 1) Maze: square passage nodes separated by one tile of wall.
+        int stride = corridorWidth + 1;
         var stack = new Stack<Vector2Int>();
-        t[1, 1] = Corridor;
+        Fill(t, 1, 1, corridorWidth, corridorWidth, Corridor);
         stack.Push(new Vector2Int(1, 1));
-        Vector2Int[] dirs = { new(2, 0), new(-2, 0), new(0, 2), new(0, -2) };
+        Vector2Int[] dirs = { new(stride, 0), new(-stride, 0), new(0, stride), new(0, -stride) };
         var options = new List<Vector2Int>(4);
 
         while (stack.Count > 0)
@@ -111,19 +139,19 @@ public class ForestGenerator : MonoBehaviour
             if (options.Count == 0) { stack.Pop(); continue; }
 
             var pick = options[rng.Next(options.Count)];
-            t[c.x + pick.x / 2, c.y + pick.y / 2] = Corridor;   // knock down the wall between
-            t[c.x + pick.x, c.y + pick.y] = Corridor;
+            Fill(t, Mathf.Min(c.x, c.x + pick.x), Mathf.Min(c.y, c.y + pick.y),
+                corridorWidth + Mathf.Abs(pick.x), corridorWidth + Mathf.Abs(pick.y), Corridor);
             stack.Push(c + pick);
         }
 
         // 2) Loops: open some walls that sit between two corridors
-        for (int x = 1; x < width - 1; x++)
-        for (int y = 1; y < height - 1; y++)
+        for (int x = 1; x < width - 1; x += stride)
+        for (int y = 1; y < height - 1; y += stride)
         {
-            if (t[x, y] != Wall) continue;
-            bool horiz = t[x - 1, y] != Wall && t[x + 1, y] != Wall && t[x, y - 1] == Wall && t[x, y + 1] == Wall;
-            bool vert  = t[x, y - 1] != Wall && t[x, y + 1] != Wall && t[x - 1, y] == Wall && t[x + 1, y] == Wall;
-            if ((horiz || vert) && rng.NextDouble() < loopChance) t[x, y] = Corridor;
+            if (x + stride < width - 1 && t[x + corridorWidth, y] == Wall && rng.NextDouble() < loopChance)
+                Fill(t, x + corridorWidth, y, 1, corridorWidth, Corridor);
+            if (y + stride < height - 1 && t[x, y + corridorWidth] == Wall && rng.NextDouble() < loopChance)
+                Fill(t, x, y + corridorWidth, corridorWidth, 1, Corridor);
         }
 
         // 3) Rooms (any rectangle 2+ tiles wide overlaps the maze, so it's always connected)
@@ -168,7 +196,7 @@ public class ForestGenerator : MonoBehaviour
         new Vector2(p.x / tileSize + width / 2, p.z / tileSize + height / 2);
 
     // ---------------- Walls ----------------
-    void BuildWalls()
+    IEnumerator BuildWalls()
     {
         var root = new GameObject("Walls").transform;
         root.SetParent(transform);
@@ -176,12 +204,14 @@ public class ForestGenerator : MonoBehaviour
         for (int x = 0; x < width; x++)
         for (int y = 0; y < height; y++)
         {
+            if ((x * height + y) % 32 == 0) yield return null;
             if (Tiles[x, y] != Wall || !TouchesFloor(x, y)) continue;
             var w = Instantiate(wallPrefab, TileToWorld(x, y) + Vector3.up * (wallHeight / 2f),
                                 Quaternion.identity, root);
             w.transform.localScale = new Vector3(tileSize, wallHeight, tileSize);
             if (wallArt) w.GetComponent<MeshRenderer>().enabled = false;
         }
+        yield return null;
         if (wallArt) wallArt.Build(this);
         else StaticBatchingUtility.Combine(root.gameObject);
     }
@@ -214,14 +244,19 @@ public class ForestGenerator : MonoBehaviour
     }
 
     // ---------------- Trees ----------------
-    void SpawnTrees()
+    IEnumerator SpawnTrees()
     {
         float roomJitter = tileSize / 2f - 0.6f;
         for (int i = 0; i < roomTreeCount; i++)
+        {
+            if (i % 16 == 0) yield return null;
             if (TryFloorPoint(roomTiles, roomJitter, treeSpacing, out var p)) PlaceTree(p);
+        }
 
+        int corridorIndex = 0;
         foreach (var tile in corridorTiles)
         {
+            if (corridorIndex++ % 32 == 0) yield return null;
             if (rng.NextDouble() >= corridorTreeChance) continue;
             // near the tile center only, so there's always room to walk around it
             Vector3 p = TileToWorld(tile.x, tile.y) + new Vector3(Range(-0.3f, 0.3f), 0f, Range(-0.3f, 0.3f));
@@ -238,13 +273,14 @@ public class ForestGenerator : MonoBehaviour
         tree.transform.localScale *= scale;
     }
 
-    void SpawnBushes()
+    IEnumerator SpawnBushes()
     {
-        if (!bushPrefab) return;
+        if (!bushPrefab) yield break;
 
         float jitter = tileSize / 2f - 0.6f;
         for (int i = 0; i < bushCount; i++)
         {
+            if (i % 16 == 0) yield return null;
             if (!TryFloorPoint(roomTiles, jitter, bushSpacing, out var p)) continue;
             var bush = Instantiate(bushPrefab, p, Quaternion.identity, transform);
             bush.PickSprite(rng);
@@ -252,15 +288,16 @@ public class ForestGenerator : MonoBehaviour
     }
 
     // ---------------- Creatures ----------------
-    void SpawnCreatures(GameManager gm)
+    IEnumerator SpawnCreatures(GameManager gm)
     {
-        if (!roster) return;
+        if (!roster) yield break;
         float jitter = tileSize / 2f - 1f;
         var today = roster.Today(gm != null ? gm.ForestSeed : 12345);   // today's species (see roster's Daily Selection)
         int day = gm != null ? gm.Day : 1;
         int creatureCount = baseCreatureCount + creaturesPerDay * Mathf.Max(0, day - 1);
         for (int i = 0; i < creatureCount; i++)
         {
+            if (i % 8 == 0) yield return null;
             var species = roster.Pick(rng, today);
             bool found = TryFloorPoint(floorTiles, jitter, creatureSpacing, out var p,
                 species ? species.minSpawnDistance : 0f);

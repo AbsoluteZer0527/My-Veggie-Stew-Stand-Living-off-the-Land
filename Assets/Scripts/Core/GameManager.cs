@@ -158,12 +158,14 @@ public class GameManager : MonoBehaviour
     // Today's numbers (reset every morning). HUD shows them as Stew / Hunt / Max.
     public long CleanMoney { get; private set; }       // Stew: kitchen profit today
     public long DirtyMoney { get; private set; }       // Hunt: illegal money today
+    public long TodayIncome => CleanMoney + DirtyMoney;
+    public event System.Action MoneyEarned;
     public long LaunderCapacity { get; private set; }  // stew × launderRatio
     public long MaxToday => CleanMoney + LaunderCapacity;          // most you can make today and stay clean
     public bool AuditPassed => CleanMoney + DirtyMoney <= MaxToday; // i.e. Hunt <= stew × ratio
     // Piggy bank: running total across days. Rent comes out of this; negative = in the red.
     public long Savings { get; private set; }
-    long OpeningBalance => Savings - CleanMoney - DirtyMoney;
+    long OpeningBalance => Savings - TodayIncome;
     public long Score => Savings;
     public NightReport LastNight { get; private set; }
     const string HighScoreKey = "HighScore64";
@@ -322,6 +324,7 @@ public class GameManager : MonoBehaviour
         CleanMoney += price;
         Savings += price;
         LaunderCapacity += (long)System.Math.Round(price * (double)launderRatio);
+        if (price > 0) MoneyEarned?.Invoke();
     }
 
     public void AddDirtyMoney(int amount)
@@ -329,6 +332,7 @@ public class GameManager : MonoBehaviour
         if (amount > 0) AudioManager.Instance?.PlaySFX("money");
         DirtyMoney += amount;
         Savings += amount;
+        if (amount > 0) MoneyEarned?.Invoke();
         if (amount > 0 && forestBountyReminder == BountyReminder.BeforeFirstPayout)
             forestBountyReminder = BountyReminder.Pending;
     }

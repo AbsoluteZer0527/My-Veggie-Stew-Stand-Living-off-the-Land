@@ -348,9 +348,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PiggyBank
   amountText: {fileID: 740958402}
-  positive: {r: 0.9622642, g: 0.85472524, b: 0.51290494, a: 1}
-  negative: {r: 1, g: 0.3, b: 0.3, a: 1}
+  amountShowSeconds: 2.5
   bankVisual: {fileID: 122627200}
+  coinSprite: {fileID: -3513915382352427800, guid: 7ccf0fe0bfecd3445b3316cde887a3df, type: 3}
   shakeDegrees: 4
   shakesPerSecond: 5
 --- !u!61 &122627198
@@ -4060,7 +4060,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 61395af370065462892e6e6d21335ad5, type: 2}
   minOrderSize: 2
   maxCopiesPerIngredient: 2
-  soupPrice: 10
+  baseSoupPrice: 10
+  ingredientPriceMultiplier: 0.5
+  minTipPerIngredient: 0
+  maxTipPerIngredient: 2
   showPlaytestButtons: 0
   ingredientButtonPrefab: {fileID: 2355970609247980472, guid: 7ae55c278ab4f40c3820c20360066be7, type: 3}
   ingredientButtonParent: {fileID: 0}

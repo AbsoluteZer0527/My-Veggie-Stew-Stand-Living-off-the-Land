@@ -817,6 +817,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
   dayLength: 300
+  rentPerDay: 80
+  rentIncreasePerLevel: 20
   startDay: 1
   tutorialClockCaps:
   - 0.25
@@ -825,7 +827,7 @@ MonoBehaviour:
   - 5
   - 10
   - 60
-  cookSecondsPerIngredient: 8
+  cookSecondsPerIngredient: 5
   ingredientRefresh: 1
   servingWindowSeconds: 15
   explosionDisplaySeconds: 4

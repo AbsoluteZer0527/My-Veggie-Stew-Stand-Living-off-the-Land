@@ -406,7 +406,27 @@ public class AudioManager : MonoBehaviour
     /// Use e.g. SetBusVolume(AudioBus.SFX, 0) at the start of a cutscene to mute normal SFX.</summary>
     public void SetBusVolume(AudioBus bus, float volume)
     {
-        if (buses.TryGetValue(bus, out var b)) b.setVolume(Mathf.Max(0f, volume));
+        if (bus == AudioBus.Master) masterBusVolume = Mathf.Max(0f, volume);
+        if (buses.TryGetValue(bus, out var b))
+            b.setVolume(Mathf.Max(0f, volume) * (bus == AudioBus.Master ? transitionGain : 1f));
+    }
+
+    float transitionGain = 1f, masterBusVolume = 1f;
+
+    public IEnumerator FadeTransitionAudio(bool audible)
+    {
+        float from = transitionGain;
+        float to = audible ? 1f : 0f;
+        for (float elapsed = 0f; elapsed < 0.25f; elapsed += Time.unscaledDeltaTime)
+        {
+            transitionGain = Mathf.Lerp(from, to, elapsed / 0.25f);
+            SetBusVolume(AudioBus.Master, masterBusVolume);
+            yield return null;
+        }
+        transitionGain = to;
+        SetBusVolume(AudioBus.Master, masterBusVolume);
+        // Let FMOD submit the final volume before scene loading can block the browser.
+        yield return null;
     }
 
     public float GetBusVolume(AudioBus bus)

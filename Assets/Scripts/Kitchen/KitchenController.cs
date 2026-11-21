@@ -4,6 +4,7 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 [RequireComponent(typeof(KitchenDialogue), typeof(PigeonDelivery))]
@@ -15,7 +16,17 @@ public class KitchenController : MonoBehaviour
     public int minOrderSize = 2;
     [Tooltip("Max copies of one ingredient in an order. Only used when GameManager's Ingredient Refresh is on.")]
     [Min(1)] public int maxCopiesPerIngredient = 2;
-    public int soupPrice = 10;
+
+    [Header("Soup Pricing")]
+    [Tooltip("Correct soup payout = Base Soup Price x ingredient count x Ingredient Price Multiplier, rounded to whole coins, plus a random tip.")]
+    [FormerlySerializedAs("soupPrice")]
+    [Min(0)] public int baseSoupPrice = 10;
+    [Tooltip("Multiplier per ingredient in the served soup. Duplicate ingredients each count. At 0.5, two ingredients give a 1x multiplier.")]
+    [Min(0f)] public float ingredientPriceMultiplier = 0.5f;
+    [Tooltip("Minimum tip per ingredient. The soup's random tip ranges from Min x ingredient count to Max x ingredient count, inclusive.")]
+    [Min(0)] public int minTipPerIngredient = 0;
+    [Tooltip("Maximum tip per ingredient. At 2, a four-ingredient soup can receive up to 8 tip coins. Rolled once when served correctly.")]
+    [Min(0)] public int maxTipPerIngredient = 2;
 
     // The first customers of the game always order these (one of each), matched by IngredientData display name.
     static readonly string[][] TutorialOrders =
@@ -134,7 +145,7 @@ public class KitchenController : MonoBehaviour
                        GM.CurrentOrder.GroupBy(i => i).All(g => soup.Count(s => s == g.Key) == g.Count());
         if (correct)
         {
-            GM.SellSoup(soupPrice);
+            GM.SellSoup(RollSoupPrice(soup.Count));
             GM.CurrentOrder.Clear();
             dialogue.BeginFarewell();
         }
@@ -144,6 +155,17 @@ public class KitchenController : MonoBehaviour
             dialogue.BeginWrongOrder();   // keeps the same order; they wait until it's right
         }
         ResumeConversation();
+    }
+
+    int RollSoupPrice(int ingredientCount)
+    {
+        if (ingredientCount <= 0) return 0;
+        float price = Mathf.Max(0, baseSoupPrice) * (float)ingredientCount * Mathf.Max(0f, ingredientPriceMultiplier);
+        int tipLimit = (int.MaxValue - 1) / ingredientCount;
+        int minTip = Mathf.Clamp(Mathf.Min(minTipPerIngredient, maxTipPerIngredient), 0, tipLimit) * ingredientCount;
+        int maxTip = Mathf.Clamp(Mathf.Max(minTipPerIngredient, maxTipPerIngredient), 0, tipLimit) * ingredientCount;
+        int tip = Random.Range(minTip, maxTip + 1);
+        return Mathf.RoundToInt(price) + tip;
     }
 
     void Update()
