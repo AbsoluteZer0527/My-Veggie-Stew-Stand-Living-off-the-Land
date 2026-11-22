@@ -4,6 +4,8 @@ using UnityEngine;
 public sealed class Creature : MonoBehaviour
 {
     [SerializeField] SpriteRenderer visual;
+    [SerializeField] Material hitFlashMaterial;
+    Material restingMaterial;
     [SerializeField, Min(0.01f)] float fallDuration = 0.35f;
     [SerializeField, Min(0f)] float walkBounceHeight = 0.075f;
     [SerializeField, Range(0.5f, 1.5f), Tooltip("Hitbox size relative to the sprite. Above 1 is forgiving: " +
@@ -27,6 +29,7 @@ public sealed class Creature : MonoBehaviour
         Data = data;
         SpawnId = spawnId;
         hp = data.maxHealth;
+        restingMaterial = visual.sharedMaterial;
         transform.localScale = Vector3.one * data.worldScale;
         visualRestPosition = visual.transform.localPosition;
         // The prefab's capsule is one tall shape for every species; the hitbox follows the sprite instead.
@@ -90,8 +93,10 @@ public sealed class Creature : MonoBehaviour
 
     IEnumerator Flash()
     {
-        visual.color = new Color(1f, 0.55f, 0.55f);
+        if (hitFlashMaterial) visual.sharedMaterial = hitFlashMaterial;
+        else visual.color = new Color(1f, 0.55f, 0.55f);
         yield return new WaitForSeconds(0.08f);
+        visual.sharedMaterial = restingMaterial;
         visual.color = Color.white;
         flash = null;
     }
@@ -104,6 +109,7 @@ public sealed class Creature : MonoBehaviour
         foreach (var collider in GetComponentsInChildren<Collider>()) collider.enabled = false;
         if (visual.TryGetComponent<Billboard>(out var billboard)) billboard.enabled = false;
         if (flash != null) StopCoroutine(flash);
+        visual.sharedMaterial = restingMaterial;
         visual.color = Color.white;
         visual.enabled = true;   // a mimic killed while disguised still shows itself falling
         var gm = GameManager.I;

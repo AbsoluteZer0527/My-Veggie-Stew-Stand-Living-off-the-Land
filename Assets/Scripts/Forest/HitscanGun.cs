@@ -23,6 +23,14 @@ public class HitscanGun : MonoBehaviour
     [Range(0.2f, 1f)] public float aimFovMultiplier = 0.7f;
     [Range(0f, 1f)] public float aimMoveMultiplier = 0.5f;
     public float recoilDistance = 40f;
+    [Header("Walking and shot motion")]
+    [Min(0f)] public float weaponBobPixels = 9f;
+    [Min(0f)] public float weaponSwayPixels = 5f;
+    [Min(0f), Tooltip("Optional extra zoom-out on firing. 0 disables it; upward recoil is on Player Controller.")]
+    public float shotFovKick = 0f;
+    float fovKick;
+    float shotAimFov, holdAimUntil;
+    Vector2 weaponSway;
     [Header("Arrow shot")]
     public Sprite arrowShot;
     [SerializeField, Min(0.1f)] float arrowSizeMultiplier = 1.75f;
@@ -40,10 +48,14 @@ public class HitscanGun : MonoBehaviour
     float normalFov;
     float nextFire;
     bool wasCycling;
+    ForestCombatFeedback feedback;
 
     void Awake()
     {
         normalFov = cam.fieldOfView;
+        feedback = GetComponent<ForestCombatFeedback>();
+        if (!feedback) feedback = gameObject.AddComponent<ForestCombatFeedback>();
+        feedback.Initialize(player);
         if (gunSprite)
         {
             gunRestPos = gunSprite.anchoredPosition;
@@ -56,6 +68,10 @@ public class HitscanGun : MonoBehaviour
         aiming = false;
         nextFire = 0f;
         wasCycling = false;
+        fovKick = 0f;
+        holdAimUntil = 0f;
+        weaponSway = Vector2.zero;
+        if (gunSprite) gunSprite.anchoredPosition = gunRestPos;
         if (player) player.MoveSpeedMultiplier = 1f;
         if (cam) cam.fieldOfView = normalFov;
         if (muzzleFlash) muzzleFlash.enabled = false;
@@ -90,12 +106,21 @@ public class HitscanGun : MonoBehaviour
         if (gunSprite)
         {
             Vector2 target = Holstered ? gunRestPos + Vector2.down * gunSprite.rect.height : gunRestPos;
+            Vector2 look = canAct ? Vector2.ClampMagnitude(m.delta.ReadValue() * 0.05f, 1f) : Vector2.zero;
+            weaponSway = Vector2.Lerp(weaponSway, -look * weaponSwayPixels, 1f - Mathf.Exp(-12f * Time.deltaTime));
+            if (!Holstered && canAct)
+                target += (player.WalkMotion * weaponBobPixels + weaponSway) * (aiming ? 0.25f : 1f);
             gunSprite.anchoredPosition = Vector2.Lerp(gunSprite.anchoredPosition, target, 15f * Time.deltaTime);
         }
 
         player.MoveSpeedMultiplier = aiming ? aimMoveMultiplier : 1f;
         float targetFov = aiming ? normalFov * aimFovMultiplier : normalFov;
+        if (!canAct) { fovKick = 0f; holdAimUntil = 0f; }
+        // Let the upward kick reach its peak before releasing the aim zoom.
+        if (!aiming && Time.time < holdAimUntil) targetFov = shotAimFov;
+        targetFov += fovKick * player.screenShakeStrength;
         cam.fieldOfView = Mathf.MoveTowards(cam.fieldOfView, targetFov, 180f * Time.deltaTime);
+        fovKick = Mathf.Lerp(fovKick, 0f, 1f - Mathf.Exp(-18f * Time.deltaTime));
 
         bool cycling = Time.time < nextFire;
         if (wasCycling && !cycling) AudioManager.Instance?.PlaySFX("reload");
@@ -129,6 +154,10 @@ public class HitscanGun : MonoBehaviour
             end = aimHit.point;
 
         if (gunSprite) gunSprite.anchoredPosition = gunRestPos + Vector2.down * recoilDistance;
+        player.KickAfterShot();
+        shotAimFov = cam.fieldOfView;
+        holdAimUntil = Time.time + player.ShotRecoilPeakSeconds;
+        fovKick = shotFovKick;
         StartCoroutine(FlyArrow(end));
     }
 

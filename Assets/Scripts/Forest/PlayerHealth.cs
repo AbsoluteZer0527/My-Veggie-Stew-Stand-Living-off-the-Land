@@ -58,6 +58,7 @@ public class PlayerHealth : MonoBehaviour
         Hearts = Mathf.Max(0, Hearts - damage);
         invulnerableUntil = Time.time + invulnerableSeconds;
         flashUntil = Time.time + flashSeconds;
+        GetComponent<ForestCombatFeedback>()?.ShowDamage();
         Refresh();
         if (Hearts == 0) Faint();
     }

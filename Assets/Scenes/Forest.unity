@@ -1841,6 +1841,11 @@ MonoBehaviour:
   moveSpeed: 6
   mouseSensitivity: 0.18
   maxPitch: 60
+  screenShakeStrength: 0.772
+  shotRecoilDegrees: 6
+  shotRecoilRiseSeconds: 0.045
+  shotRecoilHoldSeconds: 0.035
+  shotRecoilReturnSeconds: 0.25
 --- !u!114 &1013081935
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1874,6 +1879,7 @@ MonoBehaviour:
   aimFovMultiplier: 0.7
   aimMoveMultiplier: 0.5
   recoilDistance: 40
+  shotFovKick: 0
   arrowShot: {fileID: 8617966479395503066, guid: 1f14dd6ec9c91ff4a89c1bc0d6d74d4b, type: 3}
   arrowSizeMultiplier: 1.75
   arrowFlightTime: 0.5

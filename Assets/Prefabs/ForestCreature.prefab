@@ -71,6 +71,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Creature
   visual: {fileID: 4011643349904024847}
+  hitFlashMaterial: {fileID: 2100000, guid: a417993205bf4742953ae496d0a73f0b, type: 2}
 --- !u!195 &243854240350105785
 NavMeshAgent:
   m_ObjectHideFlags: 0
