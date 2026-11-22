@@ -60,6 +60,15 @@ public sealed class PigeonDelivery : MonoBehaviour
         hitbox.offset = letter.sprite.bounds.center;
         hitbox.size = letter.sprite.bounds.size;
         target.Clicked += OpenLetter;
+        var squash = perchedPigeon.GetComponent<PigeonClickSquash>();
+        if (!squash) squash = perchedPigeon.gameObject.AddComponent<PigeonClickSquash>();
+        var pigeonSprite = perchedPigeon.GetComponent<SpriteRenderer>();
+        if (pigeonSprite && !perchedPigeon.TryGetComponent<Collider2D>(out _))
+        {
+            var pigeonHitbox = perchedPigeon.gameObject.AddComponent<BoxCollider2D>();
+            pigeonHitbox.offset = pigeonSprite.sprite.bounds.center;
+            pigeonHitbox.size = pigeonSprite.sprite.bounds.size;
+        }
         Refresh();
     }
 

@@ -1838,11 +1838,11 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Art & UI & VFX: Luna
+  m_text: 'Art, UI, VFX, Writing: Luna
 
     Programming: Josie & Luna
 
-    SFX & Audio: Elijah'
+    SFX, Audio: Elijah'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 930bdda0cc5f8214782ec7e4acd0fa2e, type: 2}
   m_sharedMaterial: {fileID: 41134186990901026, guid: 930bdda0cc5f8214782ec7e4acd0fa2e, type: 2}

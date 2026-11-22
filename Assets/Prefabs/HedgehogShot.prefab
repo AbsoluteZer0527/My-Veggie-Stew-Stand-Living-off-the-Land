@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 1544965014963403116}
   - component: {fileID: 2763137886120344727}
   m_Layer: 0
-  m_Name: Square
+  m_Name: Needle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -81,7 +81,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 565521202965635644, guid: e4236d1a33041bf4ebe6d2cae2b0598b, type: 3}
+  m_Sprite: {fileID: -993183575786483884, guid: 08de9684af5d53a43a3cff9dc6284a40, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0

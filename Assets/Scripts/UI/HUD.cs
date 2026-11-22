@@ -35,6 +35,7 @@ public class HUD : MonoBehaviour
     [Tooltip("Loss screen (jail / evicted): full-screen black panel with End Text and the Restart button.")]
     public GameObject endPanel;
     public TMP_Text endText;
+    [SerializeField] TMP_Text endEarningsText;
     public Button restartButton;
 
     void OnEnable()
@@ -84,6 +85,8 @@ public class HUD : MonoBehaviour
         if (lost) endText.text = gm.Loss == LossReason.Jail
             ? "You got put in jail for improper money laundering."
             : "You got evicted from stand because you could not pay rent";
+        if (lost && endEarningsText)
+            endEarningsText.text = "Total earned\n$" + gm.TotalEarned.ToString("N0", CultureInfo.InvariantCulture);
 
         if (messageText)
         {

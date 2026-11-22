@@ -165,6 +165,8 @@ public class GameManager : MonoBehaviour
     public bool AuditPassed => CleanMoney + DirtyMoney <= MaxToday; // i.e. Hunt <= stew × ratio
     // Piggy bank: running total across days. Rent comes out of this; negative = in the red.
     public long Savings { get; private set; }
+    // Gross earnings for this run; rent and daily resets do not reduce it.
+    public long TotalEarned { get; private set; }
     long OpeningBalance => Savings - TodayIncome;
     public long Score => Savings;
     public NightReport LastNight { get; private set; }
@@ -287,6 +289,12 @@ public class GameManager : MonoBehaviour
         return true;
     }
 
+    public void SkipCookingForPlaytest()
+    {
+        if (DayOver || Soup != SoupState.Cooking) return;
+        AdvanceSoupTimer(SoupTimeLeft);
+    }
+
     public bool StartCooking()
     {
         if (Soup != SoupState.Filling) return false;
@@ -323,6 +331,7 @@ public class GameManager : MonoBehaviour
         AudioManager.Instance?.PlaySFX("money");
         CleanMoney += price;
         Savings += price;
+        TotalEarned += Mathf.Max(0, price);
         LaunderCapacity += (long)System.Math.Round(price * (double)launderRatio);
         if (price > 0) MoneyEarned?.Invoke();
     }
@@ -332,6 +341,7 @@ public class GameManager : MonoBehaviour
         if (amount > 0) AudioManager.Instance?.PlaySFX("money");
         DirtyMoney += amount;
         Savings += amount;
+        TotalEarned += Mathf.Max(0, amount);
         if (amount > 0) MoneyEarned?.Invoke();
         if (amount > 0 && forestBountyReminder == BountyReminder.BeforeFirstPayout)
             forestBountyReminder = BountyReminder.Pending;

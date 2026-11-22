@@ -1094,8 +1094,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ForestPigeon
   pigeon: {fileID: 2085275857}
   dialogue: {fileID: 589457035}
-  bountyLine: remember, the auditor checks today’s stew + today’s hunting. keep that total at or below the daily max...
-  stewLine: make sure to find the way back before the stew is overcooked...
+  bountyLine: "Remember, Keep the total (today\u2019s stew + today\u2019s hunting) at or below the daily max. Else it's looking too suspicious..."
+  stewLine: Make sure to find your way back before the stew is overcooked.
   bountyReadSeconds: 8
   stewReadSeconds: 5
 --- !u!114 &485884496
@@ -2608,8 +2608,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ForestGenerator
   width: 60
-  corridorWidth: 2
   height: 60
+  corridorWidth: 2
   tileSize: 4
   wallHeight: 4
   loopChance: 0.1
@@ -2704,6 +2704,7 @@ MonoBehaviour:
   - {fileID: -1731063430, guid: 529162fb82d45f14eb1785ea479e86fd, type: 3}
   - {fileID: 1889791867, guid: 529162fb82d45f14eb1785ea479e86fd, type: 3}
   - {fileID: 1415107336, guid: 529162fb82d45f14eb1785ea479e86fd, type: 3}
+  billboardWalls: 1
 --- !u!1 &2085275856
 GameObject:
   m_ObjectHideFlags: 0

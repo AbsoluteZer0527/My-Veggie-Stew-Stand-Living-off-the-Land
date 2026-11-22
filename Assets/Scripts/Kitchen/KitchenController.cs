@@ -206,6 +206,11 @@ public class KitchenController : MonoBehaviour
             pigeonDelivery.CloseLetterForPlaytest();
             NewCustomer();
         }
+        bool wasEnabled = GUI.enabled;
+        GUI.enabled = wasEnabled && !GM.DayOver && GM.Soup == SoupState.Cooking;
+        if (GUI.Button(new Rect(Screen.width - 174f, 76f, 166f, 30f), "Skip cooking (playtest)"))
+            GM.SkipCookingForPlaytest();
+        GUI.enabled = wasEnabled;
     }
 
     void NewCustomer()

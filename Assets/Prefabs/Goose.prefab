@@ -83,7 +83,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GooseAI
   wanderRadius: 4
   wanderSpeed: 3
-  detectRadius: 12
+  detectRadius: 18
   memorySeconds: 2
   approachSpeed: 6
   strafeSpeed: 1.5

@@ -12,13 +12,16 @@ public sealed class Spotlight : MonoBehaviour, ICanvasRaycastFilter, IPointerCli
     [SerializeField, Tooltip("Above the HUD (10), below the curtain (32000).")] int sortingOrder = 31000;
 
     [SerializeField] Color dim = new(0f, 0f, 0f, 0.65f);
-    [SerializeField] Color ring = new(1f, 0.85f, 0.3f, 1f);
-    [SerializeField, Min(0f), Tooltip("Screen pixels.")] float ringWidth = 6f;
+    [SerializeField] Sprite[] highlightFrames;
+    [SerializeField, Min(0.1f)] float highlightFramesPerSecond = 6f;
+    [SerializeField, Min(1f), Tooltip("Artwork size relative to the clear circle.")] float highlightScale = 1.15f;
     [SerializeField, Min(1f), Tooltip("Circle size compared to the target's longest side.")] float padding = 1.3f;
     [SerializeField, Min(0f), Tooltip("Screen pixels of soft edge inside the ring.")] float softEdge = 10f;
     [SerializeField, Min(0.01f)] float fadeSeconds = 0.3f;
 
     RawImage image;
+    Image highlight;
+    float animationStarted;
     RectTransform target;
     Texture2D texture;
     Vector2 center, screenSize;
@@ -40,6 +43,12 @@ public sealed class Spotlight : MonoBehaviour, ICanvasRaycastFilter, IPointerCli
         rect.anchorMax = Vector2.one;
         rect.offsetMin = rect.offsetMax = Vector2.zero;
         rect.localScale = Vector3.one;
+
+        highlight = new GameObject("Animated highlight circle", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image)).GetComponent<Image>();
+        highlight.rectTransform.SetParent(rect, false);
+        highlight.rectTransform.anchorMin = highlight.rectTransform.anchorMax = Vector2.zero;
+        highlight.raycastTarget = false;
+        highlight.enabled = false;
     }
 
     public void Show(RectTransform element)
@@ -47,6 +56,7 @@ public sealed class Spotlight : MonoBehaviour, ICanvasRaycastFilter, IPointerCli
         target = element;
         goal = 1f;
         image.enabled = true;
+        animationStarted = Time.unscaledTime;
         Rebuild();
         //TODO: (soft chime pointing at the hunting button)
     }
@@ -62,9 +72,25 @@ public sealed class Spotlight : MonoBehaviour, ICanvasRaycastFilter, IPointerCli
         alpha = Mathf.MoveTowards(alpha, goal, Time.unscaledDeltaTime / fadeSeconds);
         image.color = new Color(1f, 1f, 1f, alpha);
         if (alpha <= 0f && goal <= 0f) image.enabled = false;
+        UpdateHighlight();
     }
 
-    // Paints the dim + hole + ring into a screen-sized texture (half resolution). Only runs on Show or resize.
+    void UpdateHighlight()
+    {
+        highlight.enabled = image.enabled && highlightFrames != null && highlightFrames.Length > 0;
+        if (!highlight.enabled) return;
+        int frame = Mathf.FloorToInt((Time.unscaledTime - animationStarted) * highlightFramesPerSecond) % highlightFrames.Length;
+        var sprite = highlightFrames[frame];
+        highlight.sprite = sprite;
+        highlight.enabled = sprite;
+        if (!sprite) return;
+        float height = radius * 2f * highlightScale;
+        highlight.rectTransform.anchoredPosition = center;
+        highlight.rectTransform.sizeDelta = new Vector2(height * sprite.rect.width / sprite.rect.height, height);
+        highlight.color = new Color(1f, 1f, 1f, alpha);
+    }
+
+    // Paints the dim + hole into a screen-sized texture (half resolution). Only runs on Show or resize.
     void Rebuild()
     {
         screenSize = new Vector2(Screen.width, Screen.height);
@@ -92,8 +118,7 @@ public sealed class Spotlight : MonoBehaviour, ICanvasRaycastFilter, IPointerCli
         {
             float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f) * scale, center);
             Color c = Color.Lerp(clear, dim, Mathf.InverseLerp(radius - softEdge, radius, d));
-            float ringAmount = Mathf.Clamp01(1f - Mathf.Abs(d - radius - ringWidth / 2f) / (ringWidth / 2f + 1f));
-            pixels[y * w + x] = Color.Lerp(c, ring, ringAmount);
+            pixels[y * w + x] = c;
         }
         texture.SetPixels32(pixels);
         texture.Apply();

@@ -11,7 +11,7 @@ public class GooseAI : CreatureAI
 
     [Header("Detection")]
     [SerializeField, Min(0), Tooltip("Spots you within this range if nothing blocks its view.")]
-    float detectRadius = 12f;
+    float detectRadius = 18f;
     [SerializeField, Min(0), Tooltip("Gives up the chase when you're further than this.")]
     float giveUpRadius = 22f;
 

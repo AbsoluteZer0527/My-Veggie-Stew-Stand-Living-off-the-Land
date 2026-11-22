@@ -16,6 +16,9 @@ public sealed class KitchenDialogueEffects
         new Keyframe(0f, 0f), new Keyframe(takeoff, 0.14f), new Keyframe(0.14f, -0.10f),
         new Keyframe(0.27f, 0f), new Keyframe(landing, 0.10f), new Keyframe(settled, 0f));
 
+    public const float SpeakerSquashSeconds = settled;
+    public static float SpeakerSquash(float time) => squash.Evaluate(Mathf.Clamp(time, 0f, settled));
+
     Button bubble;
     TMP_Text text;
     Transform speaker;
@@ -89,7 +92,7 @@ public sealed class KitchenDialogueEffects
     {
         bubble.transform.localScale = bubbleScale * bubblePop.Evaluate(time);
         if (!speaker) return;
-        float compression = squash.Evaluate(time);
+        float compression = SpeakerSquash(time);
         speaker.localScale = Vector3.Scale(speakerScale, new Vector3(1f + compression, 1f - compression, 1f));
         float air = Mathf.InverseLerp(takeoff, landing, time);
         speaker.localPosition = speakerPosition + Vector3.up * (4f * air * (1f - air) * hopHeight);

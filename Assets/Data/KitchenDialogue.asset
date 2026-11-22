@@ -21,7 +21,7 @@ MonoBehaviour:
   keyGreetings:
   - npcId: 1
     lines:
-    - text: 'Hello!!! '
+    - text: Hello!!!
       playerSpeaks: 0
       afterLine: 0
     - text: Welcome in!
@@ -56,7 +56,7 @@ MonoBehaviour:
       playerSpeaks: 0
       afterLine: 0
     - text: Oh, it's so great to see you again!!
-      playerSpeaks: 0
+      playerSpeaks: 1
       afterLine: 0
     - text: I was telling all my friends about this stew place!
       playerSpeaks: 0
@@ -92,6 +92,29 @@ MonoBehaviour:
     - text: Now, impress me, pardner!
       playerSpeaks: 0
       afterLine: 0
+  - npcId: 2
+    lines:
+    - text: I'm here for another stew.
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 3
+    lines:
+    - text: I'm here again... this stew place reminds me of a past that I truly miss...
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 4
+    lines:
+    - text: Howdy, friend! It's ME again!
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 1
+    lines:
+    - text: Hellooooo It's me again!!!
+      playerSpeaks: 0
+      afterLine: 0
+  wrongOrderLines:
+  - Hey, I don't think this is what I ordered. Could you please remake it?
+  - I'm sorry, but this seems wrong...
   customerEndings:
   - npcId: 1
     lines:
@@ -109,7 +132,7 @@ MonoBehaviour:
     - text: I don't get it... Why would people hunt animals just in order to get their meat when we have cuisine like this?
       playerSpeaks: 0
       afterLine: 0
-    - text: Right! We were always opposed to animal hunting!
+    - text: Right! We've always been opposed to animal hunting!
       playerSpeaks: 1
       afterLine: 0
     - text: Like, isn't killing vegetables like this more satisfying?
@@ -128,7 +151,7 @@ MonoBehaviour:
     - text: Oh... this is delicious...
       playerSpeaks: 0
       afterLine: 0
-    - text: It reminds me of the days when I was still flying...
+    - text: It brings me back to the time... when I was still flying.
       playerSpeaks: 0
       afterLine: 0
   - npcId: 4
@@ -151,6 +174,101 @@ MonoBehaviour:
     - text: "Adi\xF3s! Till we meet again."
       playerSpeaks: 0
       afterLine: 0
+  - npcId: 2
+    lines:
+    - text: This is fantastic.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Yet, as those vegetables melted within my mouth, for a moment, I could even sense the granular texture of their broken-down particles.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: The very idea of this amuses me.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Aren't you a flower... like, a plant too?
+      playerSpeaks: 1
+      afterLine: 0
+    - text: Indeed, that's the excitement this place brings me.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: (Wow, such a psychopath.)
+      playerSpeaks: 1
+      afterLine: 0
+  - npcId: 3
+    lines:
+    - text: Oh... this is so great... *sob*
+      playerSpeaks: 0
+      afterLine: 0
+    - text: It reminds me of the days when I was still in the sky.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: What's stopping you right now?
+      playerSpeaks: 1
+      afterLine: 0
+    - text: It's easier to work with other beings and make a living, and there are more opportunities out there.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: ...But I'm forgetting how blue the sky is.
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 1
+    lines:
+    - text: Yes...!! Delicious as always!
+      playerSpeaks: 0
+      afterLine: 0
+    - text: I notice that the stand is so well decorated too! You definitely put a lot of hours into this, right?!
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Yes, I want to make this place feel welcoming to everyone!
+      playerSpeaks: 1
+      afterLine: 0
+    - text: (Really, it was days of unpaid labor in order to meet my manager's standards...)
+      playerSpeaks: 1
+      afterLine: 0
+    - text: You are soooo nice, kind, and thoughtful! You care about the animals and the customers, and you are so passionate about your work!!
+      playerSpeaks: 1
+      afterLine: 0
+    - text: AND you make the greatest veggie stews!
+      playerSpeaks: 1
+      afterLine: 0
+    - text: ...Thanks.
+      playerSpeaks: 1
+      afterLine: 0
+    - text: I hope to see you again as always!!!
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 4
+    lines:
+    - text: Good work! Your stand is heaven for us vegetarians!
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Thank you. Um... why did you decide to be vegetarian...?
+      playerSpeaks: 1
+      afterLine: 0
+    - text: Well, it's a long story...
+      playerSpeaks: 0
+      afterLine: 0
+    - text: It all started with a prophecy... from the abyss of darkness, when my subconscious unfurled into a vivid oneiric vision.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: ...So you mean you had a dream one night?
+      playerSpeaks: 1
+      afterLine: 0
+    - text: Yeah, I guess that's what you young ones these days call it.
+      playerSpeaks: 1
+      afterLine: 0
+    - text: So in that dream... OH, sorry, friend. Got in a bit of trouble.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Need to get ridin' on my horse now... see you later!
+      playerSpeaks: 0
+      afterLine: 0
+    - text: You better come back to finish your story...
+      playerSpeaks: 1
+      afterLine: 0
+    - text: (There are no further stories in this update, 11/12/26. If you are interested in more content, please comment or show your support <3)
+      playerSpeaks: 1
+      afterLine: 0
   betweenCustomers:
   - afterCustomer: 1
     playerLines:
@@ -162,7 +280,7 @@ MonoBehaviour:
       afterLine: 0
     - text: Ugh... and there is no work-life balance either.
       afterLine: 0
-    - text: How can I actually get a big bag of money...
+    - text: How can I actually get a big bag of money...?
       afterLine: 0
   - afterCustomer: 2
     playerLines:
@@ -172,13 +290,13 @@ MonoBehaviour:
       afterLine: 0
     - text: ...
       afterLine: 0
-    - text: 'Oh well, I guess that''s another letter from my manager.  '
+    - text: 'Oh well, I guess that''s another letter from my manager. '
       afterLine: 1
     - text: Wait...
       afterLine: 0
     - text: This must've been the wrong letter!
       afterLine: 0
-    - text: 'Animal hunting...? '
+    - text: Animal hunting...?
       afterLine: 2
     - text: (Q to open or close the letter.)
       afterLine: 0
