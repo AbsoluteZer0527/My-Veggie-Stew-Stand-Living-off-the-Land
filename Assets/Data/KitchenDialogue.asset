@@ -226,10 +226,10 @@ MonoBehaviour:
       playerSpeaks: 1
       afterLine: 0
     - text: You are soooo nice, kind, and thoughtful! You care about the animals and the customers, and you are so passionate about your work!!
-      playerSpeaks: 1
+      playerSpeaks: 0
       afterLine: 0
     - text: AND you make the greatest veggie stews!
-      playerSpeaks: 1
+      playerSpeaks: 0
       afterLine: 0
     - text: ...Thanks.
       playerSpeaks: 1
@@ -255,7 +255,7 @@ MonoBehaviour:
       playerSpeaks: 1
       afterLine: 0
     - text: Yeah, I guess that's what you young ones these days call it.
-      playerSpeaks: 1
+      playerSpeaks: 0
       afterLine: 0
     - text: So in that dream... OH, sorry, friend. Got in a bit of trouble.
       playerSpeaks: 0
