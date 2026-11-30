@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 // Hearts in the forest. Full every time you enter. At 0 you pass out: back to the kitchen and part of the day is lost.
-// Max hearts live on GameManager (Starting Hearts / AddMaxHearts) so upgrades carry over between visits.
+// Max hearts live on GameManager (Starting Hearts + Extra Heart upgrades) so they carry over between visits.
 public class PlayerHealth : MonoBehaviour
 {
     [Range(0f, 1f), Tooltip("Fraction of the whole day that passes when you pass out.")]
@@ -24,7 +24,7 @@ public class PlayerHealth : MonoBehaviour
     public Image hurtFlash;
     [Min(0.01f)] public float flashSeconds = 0.35f;
 
-    public int MaxHearts => GameManager.I != null ? GameManager.I.MaxHearts : 3;
+    public int MaxHearts => GameManager.I != null ? GameManager.I.MaxHearts : 2;
     public int Hearts { get; private set; }
     public bool Fainted { get; private set; }
     public bool Invulnerable => Time.time < invulnerableUntil;

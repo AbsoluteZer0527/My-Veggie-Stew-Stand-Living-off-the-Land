@@ -145,7 +145,7 @@ public class KitchenController : MonoBehaviour
                        GM.CurrentOrder.GroupBy(i => i).All(g => soup.Count(s => s == g.Key) == g.Count());
         if (correct)
         {
-            GM.SellSoup(RollSoupPrice(soup.Count));
+            GM.SellSoup(Mathf.RoundToInt(RollSoupPrice(soup.Count) * Upgrades.StewValueMultiplier)); // Spices upgrade
             GM.CurrentOrder.Clear();
             dialogue.BeginFarewell();
         }

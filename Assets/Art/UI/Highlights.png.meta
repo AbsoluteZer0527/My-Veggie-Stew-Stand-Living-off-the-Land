@@ -118,10 +118,10 @@ TextureImporter:
       name: Highlights_0
       rect:
         serializedVersion: 2
-        x: 1082
-        y: 749
-        width: 182
-        height: 186
+        x: 1113
+        y: 779
+        width: 143
+        height: 125
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,7 +130,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: de5dd5a5b395c3d4880d513403bf156c
+      spriteID: a123545e4c4d94910be2e974bae25624
       internalID: 6760375011526261771
       vertices: []
       indices: 
@@ -140,10 +140,10 @@ TextureImporter:
       name: Highlights_1
       rect:
         serializedVersion: 2
-        x: 1400
-        y: 925
-        width: 13
-        height: 11
+        x: 1360
+        y: 783
+        width: 147
+        height: 125
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -152,162 +152,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: abf2a91a6e5ff634bb3e42a5063890dc
+      spriteID: 464966ac46eeb4a7fa9edfcc981615ff
       internalID: 201253836
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Highlights_2
-      rect:
-        serializedVersion: 2
-        x: 1424
-        y: 932
-        width: 36
-        height: 7
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 39fa26a07a237fe48af0e721d3658a45
-      internalID: 262936165
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Highlights_3
-      rect:
-        serializedVersion: 2
-        x: 1464
-        y: 904
-        width: 4
-        height: 28
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: de198a4c0c0537d478d85bb4538aa901
-      internalID: -387675073
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Highlights_4
-      rect:
-        serializedVersion: 2
-        x: 1225
-        y: 920
-        width: 7
-        height: 5
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 98d6a31af9805cc4bb55ccbf46805c8d
-      internalID: -974149535
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Highlights_5
-      rect:
-        serializedVersion: 2
-        x: 1329
-        y: 752
-        width: 209
-        height: 174
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f9e9e21a8e2dd9940b11eff4f5db84f5
-      internalID: 649553180
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Highlights_6
-      rect:
-        serializedVersion: 2
-        x: 1480
-        y: 896
-        width: 7
-        height: 25
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 5280243d7c6025645aa14c9441bba7d7
-      internalID: 43406299
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Highlights_7
-      rect:
-        serializedVersion: 2
-        x: 1392
-        y: 753
-        width: 15
-        height: 31
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: cd76971f572a40c4db2a9174ff845820
-      internalID: -1990552665
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Highlights_8
-      rect:
-        serializedVersion: 2
-        x: 1481
-        y: 772
-        width: 4
-        height: 28
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 3fab6c0d3ee3df34ea4dbcd50c7e6e33
-      internalID: 401025090
       vertices: []
       indices: 
       edges: []
@@ -332,13 +178,6 @@ TextureImporter:
     nameFileIdTable:
       Highlights_0: 6760375011526261771
       Highlights_1: 201253836
-      Highlights_2: 262936165
-      Highlights_3: -387675073
-      Highlights_4: -974149535
-      Highlights_5: 649553180
-      Highlights_6: 43406299
-      Highlights_7: -1990552665
-      Highlights_8: 401025090
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

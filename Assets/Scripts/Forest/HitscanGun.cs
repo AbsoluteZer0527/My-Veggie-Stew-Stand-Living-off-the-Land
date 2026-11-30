@@ -9,7 +9,8 @@ public class HitscanGun : MonoBehaviour
     public PlayerController player;
     public Camera cam;
     public float range = 30f;
-    public float fireCooldown = 0.3f;
+    [Tooltip("Reload time with no Reload upgrades. Each upgrade takes 1/6 of this off (1.5 -> 1.25 -> 1 -> 0.75).")]
+    public float fireCooldown = 1.5f;
     public int damage = 1;
     public LayerMask hitMask = ~0;        // Everything except Player
 
@@ -146,7 +147,7 @@ public class HitscanGun : MonoBehaviour
         AudioManager.Instance?.PlaySFX("gunshot");
         //TODO: (gunshot and arrow launch together on each shot)
         reloadStarted = Time.time + flashDuration;
-        nextFire = reloadStarted + fireCooldown;
+        nextFire = reloadStarted + fireCooldown * Upgrades.ReloadMultiplier;
         Ray ray = new Ray(cam.transform.position, cam.transform.forward);
         Vector3 end = ray.GetPoint(range);
 

@@ -30,6 +30,10 @@ public class NightScreen : MonoBehaviour
     [SerializeField, Min(0.01f)] float countSeconds = 1.5f;
     [SerializeField, Min(0f)] float holdSeconds = 1.5f;
 
+    [Header("Shop")]
+    [Tooltip("Optional. Opens after the final balance; the next day starts when the player presses Continue.")]
+    [SerializeField] NightShop shop;
+
     [Header("Colors")]
     [SerializeField] Color positive = new(1f, 0.83f, 0.3f);   // yellow
     [SerializeField] Color negative = new(1f, 0.3f, 0.3f);    // red
@@ -54,6 +58,7 @@ public class NightScreen : MonoBehaviour
         {
             StopAllCoroutines();
             playing = false;
+            if (shop) shop.ResetView();
             panel.SetActive(false);
         }
     }
@@ -61,6 +66,7 @@ public class NightScreen : MonoBehaviour
     IEnumerator Play(GameManager.NightReport r)
     {
         playing = true;
+        if (shop) shop.ResetView();
         panel.SetActive(true);
         incomeText.gameObject.SetActive(false);
         rentText.text = "Opening balance";
@@ -100,6 +106,7 @@ public class NightScreen : MonoBehaviour
         yield return new WaitForSeconds(lineDelay);
         rentText.text = "Final balance";
         yield return new WaitForSeconds(holdSeconds);
+        if (shop) yield return shop.Run();
 
         GameManager.I.FinishNightSummary(); // next day (or eviction); Update hides the panel
     }

@@ -118,10 +118,10 @@ TextureImporter:
       name: ForestUI1_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 8
-        width: 228
-        height: 180
+        x: 21
+        y: 23
+        width: 206
+        height: 135
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,7 +130,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2afe09c90872e4c9fa5b215e45ce30e4
+      spriteID: 411620c5cbf814e2ea9ffca0a5fc7720
       internalID: 6315223936670843393
       vertices: []
       indices: 

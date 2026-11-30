@@ -56,7 +56,7 @@ public class GameManager : MonoBehaviour
     public List<IngredientData> PotContents { get; } = new();
     public float TotalCookTime => CustomersArrived >= 1 && CustomersArrived <= tutorialCookSeconds.Length && Phase == CustomerPhase.AtCounter
         ? tutorialCookSeconds[CustomersArrived - 1]
-        : PotContents.Count * cookSecondsPerIngredient;
+        : PotContents.Count * cookSecondsPerIngredient * Upgrades.CookTimeMultiplier;
     public float SoupTimeLeft { get; private set; }
     public float CookTimeLeft => Soup == SoupState.Cooking ? SoupTimeLeft : 0f;
     float explosionEndsAt;
@@ -175,15 +175,36 @@ public class GameManager : MonoBehaviour
         CultureInfo.InvariantCulture, out long saved) ? saved : PlayerPrefs.GetInt("HighScore", 0);
 
     [Header("Forest")]
-    [Min(1), Tooltip("Hearts the player starts with. Upgrades add to this with AddMaxHearts (kept across days).")]
-    public int startingHearts = 3;
-    public int MaxHearts { get; private set; }
-    public void AddMaxHearts(int amount) => MaxHearts = Mathf.Max(1, MaxHearts + amount);
+    [Min(1), Tooltip("Hearts the player starts with. Each Extra Heart from the shop adds one, up to 5 in total.")]
+    public int startingHearts = 2;
+    public int MaxHearts => Mathf.Max(1, startingHearts + UpgradeLevel(UpgradeId.ExtraHeart));
     [Tooltip("0 = random each day. Set a number to test the same layout every time.")]
     public int debugSeed = 0;
     public int ForestSeed { get; private set; }
     public HashSet<int> KilledCreatures { get; } = new();
     public bool[] VisitedForestTiles { get; set; }   // centers of the minimap reveal circles
+
+    // ---------- Shop upgrades (kept across days, lost on Restart) ----------
+    [System.Serializable]
+    public struct StartingUpgrade
+    {
+        public UpgradeId upgrade;
+        [Min(0)] public int level;
+    }
+    [Header("Upgrades")]
+    [Tooltip("Playtest: start the run with these upgrades already bought. Keep empty for release.")]
+    public StartingUpgrade[] playtestStartingUpgrades = System.Array.Empty<StartingUpgrade>();
+    readonly int[] upgradeLevels = new int[System.Enum.GetValues(typeof(UpgradeId)).Length];
+    public int UpgradeLevel(UpgradeId id) => upgradeLevels[(int)id];
+
+    // Night shop purchase. Paid from the piggy bank; doesn't count as today's income or as Total Earned.
+    public bool BuyUpgrade(UpgradeId id, int price)
+    {
+        if (!Upgrades.CanOffer(id) || price < 0 || Savings < price) return false;
+        Savings -= price;
+        upgradeLevels[(int)id]++;
+        return true;
+    }
 
     enum BountyReminder { BeforeFirstPayout, Pending, Shown }
     BountyReminder forestBountyReminder;
@@ -211,7 +232,9 @@ public class GameManager : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         TimeLeft = dayLength;
         Day = startDay;
-        MaxHearts = startingHearts;
+        foreach (var start in playtestStartingUpgrades)
+            for (int i = 0; i < start.level; i++) upgradeLevels[(int)start.upgrade] =
+                Mathf.Min(upgradeLevels[(int)start.upgrade] + 1, Upgrades.MaxLevel(start.upgrade));
         ForestSeed = debugSeed != 0 ? debugSeed : Random.Range(1, int.MaxValue);
     }
 
@@ -266,7 +289,7 @@ public class GameManager : MonoBehaviour
             AudioManager.Instance?.StopLoopingSFX("clockTicking", fadeOut: false);
             AudioManager.Instance?.StopLoopingSFX("boiling");
             AudioManager.Instance?.PlayLoopingSFX("timerRinging");
-            SoupTimeLeft += servingWindowSeconds * Difficulty.ServingWindow;
+            SoupTimeLeft += servingWindowSeconds * Difficulty.ServingWindow * Upgrades.ServingWindowMultiplier;
         }
         if (Soup == SoupState.Ready && SoupTimeLeft <= 0f)
         {

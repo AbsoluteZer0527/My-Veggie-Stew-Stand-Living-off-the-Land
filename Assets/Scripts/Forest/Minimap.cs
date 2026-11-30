@@ -43,6 +43,12 @@ public class Minimap : MonoBehaviour
         homeSibling = frame.GetSiblingIndex();
     }
 
+    // The map is bought in the night shop. Without it the whole frame stays hidden (and M does nothing).
+    void Start()
+    {
+        if (!Upgrades.Has(UpgradeId.Minimap)) gameObject.SetActive(false);
+    }
+
     void Update()
     {
         var keyboard = UnityEngine.InputSystem.Keyboard.current;
