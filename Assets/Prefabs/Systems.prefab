@@ -2747,7 +2747,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d2f58b1ad3555480182de99808a36d83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NightShop
-  slideOut: []
+  slideOut:
+  - {fileID: 1746913269941043038}
+  - {fileID: 5518918998617373052}
+  - {fileID: 7328736549310074608}
+  - {fileID: 5172831926800278006}
+  - {fileID: 2341589504741609608}
+  - {fileID: 5759813987162057963}
   shopRoot: {fileID: 7677863516017555854}
   cardTemplate: {fileID: 7561934074635914872}
   cardSpacing: 60

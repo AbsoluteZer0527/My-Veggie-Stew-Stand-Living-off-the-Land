@@ -5,7 +5,23 @@ using UnityEngine.InputSystem;
 public class PlayerController : MonoBehaviour
 {
     public Transform cameraPivot;          // Main Camera, child of Player
-    public float moveSpeed = 6f;
+    [Tooltip("Walking speed. Sprinting (bought in the night shop) is +50% on top, up to +100% with Sprint Speed upgrades.")]
+    public float moveSpeed = 4f;
+    [Header("Sprint (Shift, bought in the night shop)")]
+    [Min(0.1f), Tooltip("Seconds of sprinting on a full bar, before Stamina upgrades (+25% each).")]
+    public float baseStaminaSeconds = 3f;
+    [Min(0f), Tooltip("Stamina starts refilling this long after you stop sprinting.")]
+    public float staminaRegenDelay = 0.75f;
+    [Min(0.1f), Tooltip("Seconds to refill an empty bar.")]
+    public float staminaRefillSeconds = 3f;
+    [Range(0f, 1f), Tooltip("After running the bar dry, you can't sprint again until it's back to this much.")]
+    public float exhaustedResumeFraction = 0.3f;
+    [Min(1f), Tooltip("Walk bob speeds up this much while sprinting.")]
+    public float sprintBobMultiplier = 1.35f;
+    public float Stamina01 { get; private set; } = 1f;   // full every time you enter the forest
+    public bool Sprinting { get; private set; }
+    public bool Exhausted { get; private set; }
+    float lastSprintTime = float.NegativeInfinity;
     public float mouseSensitivity = 0.1f;
     public float maxPitch = 60f;
     [Header("Combat feedback")]
@@ -76,7 +92,7 @@ public class PlayerController : MonoBehaviour
         speed.y = 0f;
         float moving = active && cc.isGrounded ? Mathf.Clamp01(speed.magnitude / Mathf.Max(0.1f, moveSpeed)) : 0f;
         walkWeight = Mathf.MoveTowards(walkWeight, moving, Time.deltaTime * 6f);
-        walkPhase += Time.deltaTime * walkBobFrequency * Mathf.PI * 2f * moving;
+        walkPhase += Time.deltaTime * walkBobFrequency * Mathf.PI * 2f * moving * (Sprinting ? sprintBobMultiplier : 1f);
         WalkMotion = new Vector2(Mathf.Sin(walkPhase), Mathf.Sin(walkPhase * 2f)) * walkWeight;
         ApplyCameraRotation();
         Vector3 bob = new Vector3(WalkMotion.x * 0.5f, WalkMotion.y, 0f) * (walkBobHeight * walkBobStrength);
@@ -109,6 +125,7 @@ public class PlayerController : MonoBehaviour
     {
         SetCursorLocked(false);   // frees the mouse when you go back to the kitchen
         SetRunning(false);
+        Sprinting = false;
         cameraKick = Vector3.zero;
         shotRecoiling = false;
         shotRecoilPitch = 0f;
@@ -135,10 +152,10 @@ public class PlayerController : MonoBehaviour
         var k = Keyboard.current; var m = Mouse.current;
         if (k == null || m == null) return;
 
-        if (PauseMenu.IsOpen || (GameManager.I != null && GameManager.I.DayOver)) { SetCursorLocked(false); SetRunning(false); return; }
+        if (PauseMenu.IsOpen || (GameManager.I != null && GameManager.I.DayOver)) { SetCursorLocked(false); SetRunning(false); Sprinting = false; return; }
         if (k.escapeKey.wasPressedThisFrame) SetCursorLocked(false);
         if (m.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) SetCursorLocked(true);
-        if (!CanAct) { SetRunning(false); return; }
+        if (!CanAct) { SetRunning(false); Sprinting = false; return; }
 
         // Look
         Vector2 look = m.delta.ReadValue() * mouseSensitivity;
@@ -149,11 +166,33 @@ public class PlayerController : MonoBehaviour
         // Move relative to facing
         float x = (k.dKey.isPressed ? 1 : 0) - (k.aKey.isPressed ? 1 : 0);
         float z = (k.wKey.isPressed ? 1 : 0) - (k.sKey.isPressed ? 1 : 0);
-        Vector3 move = (transform.right * x + transform.forward * z).normalized * (moveSpeed * MoveSpeedMultiplier);
+        UpdateStamina(k.shiftKey.isPressed && (x != 0f || z != 0f));
+        float speed = moveSpeed * MoveSpeedMultiplier * (Sprinting ? Upgrades.SprintSpeedMultiplier : 1f);
+        Vector3 move = (transform.right * x + transform.forward * z).normalized * speed;
         vy = cc.isGrounded ? -2f : vy + Physics.gravity.y * Time.deltaTime;
         move.y = vy;
         cc.Move(move * Time.deltaTime);
         SetRunning(cc.isGrounded && (x != 0f || z != 0f));
+    }
+
+    // Hold Shift while moving to sprint (not while aiming). Running the bar dry locks sprint until it refills a bit.
+    void UpdateStamina(bool wantsSprint)
+    {
+        float dt = Time.deltaTime;
+        Sprinting = wantsSprint && Upgrades.Has(UpgradeId.Sprint) && !Exhausted && MoveSpeedMultiplier >= 1f;
+        if (Sprinting)
+        {
+            lastSprintTime = Time.time;
+            Stamina01 -= dt / (baseStaminaSeconds * Upgrades.StaminaMultiplier);
+            if (Stamina01 <= 0f)
+            {
+                Stamina01 = 0f;
+                Exhausted = true;
+            }
+        }
+        else if (Time.time >= lastSprintTime + staminaRegenDelay)
+            Stamina01 = Mathf.Min(1f, Stamina01 + dt / staminaRefillSeconds);
+        if (Exhausted && Stamina01 >= exhaustedResumeFraction) Exhausted = false;
     }
 
     static void SetCursorLocked(bool locked)

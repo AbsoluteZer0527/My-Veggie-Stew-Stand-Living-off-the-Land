@@ -10,6 +10,11 @@ public enum UpgradeId
     Lime,
     Spices,
     Coals,
+    // New ids go at the end: Inspector lists store them as numbers.
+    Sprint,
+    SprintSpeed,
+    Stamina,
+    Bounties,
 }
 
 public static class Upgrades
@@ -27,14 +32,19 @@ public static class Upgrades
         UpgradeId.Lime       => 8,   // +25% each, up to +200% (3x the serving window)
         UpgradeId.Spices     => 5,   // +20% each, up to +100%
         UpgradeId.Coals      => 5,   // -10% each, down to 50% cook time
+        UpgradeId.Sprint      => 1,
+        UpgradeId.SprintSpeed => 5,  // sprint +50% -> +100%
+        UpgradeId.Stamina     => 4,  // +25% each, up to 2x
+        UpgradeId.Bounties    => 4,  // 15% each, up to 60%
         _ => 0,
     };
 
     // Can it show up in tonight's shop? (Not maxed, prerequisites met.)
-    public static bool CanOffer(UpgradeId id) => Level(id) < MaxLevel(id);
+    public static bool CanOffer(UpgradeId id) => Level(id) < MaxLevel(id) &&
+        (id is not (UpgradeId.SprintSpeed or UpgradeId.Stamina) || Has(UpgradeId.Sprint));
 
     // Always offered until bought, before any random picks.
-    public static bool IsGuaranteed(UpgradeId id) => id == UpgradeId.Minimap;
+    public static bool IsGuaranteed(UpgradeId id) => id is UpgradeId.Minimap or UpgradeId.Sprint;
 
     // ---------- Effects ----------
     // Reload: base cooldown (HitscanGun Fire Cooldown, 1.5s) loses 1/6 of itself per buy:
@@ -49,4 +59,27 @@ public static class Upgrades
 
     // Coals: stew cooks faster.
     public static float CookTimeMultiplier => 1f - 0.1f * Level(UpgradeId.Coals);
+
+    // Sprint (hold Shift): +50% over walking, +10% more per Sprint Speed buy (up to +100%).
+    public static float SprintSpeedMultiplier => 1.5f + 0.1f * Level(UpgradeId.SprintSpeed);
+
+    // Stamina: how long you can sprint, relative to PlayerController's Base Stamina Seconds.
+    public static float StaminaMultiplier => 1f + 0.25f * Level(UpgradeId.Stamina);
+
+    // Higher Bounties: each of today's species has this chance to be worth double for the whole day.
+    public static float BountyDoubleChance => 0.15f * Level(UpgradeId.Bounties);
+
+    // Rolled from the forest seed, so the kitchen letter, the forest letter and the kill payout all agree.
+    public static bool IsBountyDoubled(CreatureData species)
+    {
+        var gm = GameManager.I;
+        if (!gm || !species || BountyDoubleChance <= 0f) return false;
+        int hash = 17;
+        foreach (char c in species.name) hash = unchecked(hash * 31 + c);   // stable, unlike string.GetHashCode
+        var rng = new System.Random(unchecked(gm.ForestSeed * 486187739 ^ hash));
+        return rng.NextDouble() < BountyDoubleChance;
+    }
+
+    public static int BountyFor(CreatureData species) =>
+        species ? species.bountyPrice * (IsBountyDoubled(species) ? 2 : 1) : 0;
 }

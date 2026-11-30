@@ -45,7 +45,10 @@ public sealed class NightShop : MonoBehaviour
 
     [Header("Stock")]
     [SerializeField, Min(1)] int offersPerNight = 3;
-    [SerializeField] Item[] items =
+    [Tooltip("Any upgrade missing from this list is added at runtime with its default name and price.")]
+    [SerializeField] Item[] items = DefaultItems();
+
+    static Item[] DefaultItems() => new Item[]
     {
         new() { upgrade = UpgradeId.Minimap,    displayName = "Map",          description = "A map of the forest. Press M to enlarge.",
                 placeholderColor = new Color(0.85f, 0.75f, 0.5f), basePrice = 50 },
@@ -59,6 +62,14 @@ public sealed class NightShop : MonoBehaviour
                 placeholderColor = new Color(0.85f, 0.45f, 0.15f), basePrice = 60, priceIncrease = 30 },
         new() { upgrade = UpgradeId.Coals,      displayName = "Coals",        description = "Stew cooks 10% faster.",
                 placeholderColor = new Color(0.25f, 0.2f, 0.2f),  basePrice = 40, priceIncrease = 20 },
+        new() { upgrade = UpgradeId.Sprint,     displayName = "Running Boots", description = "Hold Shift to sprint.",
+                placeholderColor = new Color(0.55f, 0.35f, 0.2f), basePrice = 60 },
+        new() { upgrade = UpgradeId.SprintSpeed, displayName = "Swift Laces", description = "Sprint 10% faster.",
+                placeholderColor = new Color(0.95f, 0.85f, 0.3f), basePrice = 40, priceIncrease = 15 },
+        new() { upgrade = UpgradeId.Stamina,    displayName = "Second Wind",  description = "Sprint 25% longer.",
+                placeholderColor = new Color(0.35f, 0.75f, 0.9f), basePrice = 40, priceIncrease = 15 },
+        new() { upgrade = UpgradeId.Bounties,   displayName = "Higher Bounties", description = "+15% chance each species pays double today.",
+                placeholderColor = new Color(1f, 0.83f, 0.3f),   basePrice = 70, priceIncrease = 30 },
     };
 
     readonly List<ShopCard> cards = new();
@@ -70,6 +81,11 @@ public sealed class NightShop : MonoBehaviour
 
     void Awake()
     {
+        // Upgrades added after this component was set up still get sold.
+        var stock = new List<Item>(items);
+        foreach (var item in DefaultItems())
+            if (!stock.Exists(i => i != null && i.upgrade == item.upgrade)) stock.Add(item);
+        items = stock.ToArray();
         slideHomes = new Vector2[slideOut.Length];
         for (int i = 0; i < slideOut.Length; i++)
             if (slideOut[i]) slideHomes[i] = slideOut[i].anchoredPosition;

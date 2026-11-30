@@ -116,8 +116,10 @@ public sealed class Creature : MonoBehaviour
         if (gm != null)
         {
             gm.KilledCreatures.Add(SpawnId);
-            gm.AddDirtyMoney(Data.bountyPrice);
-            gm.ShowMessage($"+{Data.bountyPrice}", 1.2f, Data.itemIcon);
+            int bounty = Upgrades.BountyFor(Data);   // doubled today by Higher Bounties?
+            gm.AddDirtyMoney(bounty);
+            gm.ShowMessage(Upgrades.IsBountyDoubled(Data) ? $"<color=#FFD44D>+{bounty}</color>" : $"+{bounty}",
+                1.2f, Data.itemIcon);
         }
         StartCoroutine(FallOver());
     }
