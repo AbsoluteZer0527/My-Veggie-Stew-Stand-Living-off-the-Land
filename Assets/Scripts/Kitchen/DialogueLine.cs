@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public enum AfterDialogueLine { None, PigeonDelivery, RevealLetterBack, UnlockForest }
+public enum AfterDialogueLine { None, PigeonDelivery, RevealLetterBack, UnlockForest, BirdDeparture, ScheduleGoat }
 
 [System.Serializable]
 public class DialogueLine
@@ -43,7 +43,8 @@ public class CustomerConversation
 [System.Serializable]
 public class BetweenCustomerDialogue
 {
-    [Min(1)] public int afterCustomer = 1;
+    [Tooltip("Play after this numbered customer leaves. 0 disables automatic playback; reserved for story events.")]
+    [Min(0)] public int afterCustomer = 1;
     public PersonalDialogueLine[] playerLines;
 }
 

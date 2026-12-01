@@ -82,6 +82,10 @@ public abstract class CreatureAI : MonoBehaviour
 
     protected abstract void Tick();
     public virtual void OnHurt() { }
+    public virtual void OnDamaged(int remainingHealth)
+    {
+        if (remainingHealth > 0) OnHurt();
+    }
 
     // Walk to a random nearby point, pause, repeat.
     protected void Wander()

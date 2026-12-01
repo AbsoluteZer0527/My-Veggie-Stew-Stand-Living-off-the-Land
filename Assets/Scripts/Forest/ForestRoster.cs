@@ -21,6 +21,11 @@ public sealed class ForestRoster : ScriptableObject
     [SerializeField] Entry[] entries = Array.Empty<Entry>();
     public IReadOnlyList<Entry> Entries => entries;
 
+    [Header("Story encounter (not in the random roster)")]
+    [SerializeField] CreatureData storyGoat;
+    public CreatureData StoryGoat => storyGoat;
+    public bool GoatOnly => GameManager.I && GameManager.I.GoatStory.SpecialForest;
+
     [Header("Daily selection")]
     [Tooltip("On: each day has Min–Max species (50/50 for 4 or 5 by default): every 'Every Day' species, " +
              "plus extras picked by weight from the rest, no repeats. Off: every species appears every day.")]

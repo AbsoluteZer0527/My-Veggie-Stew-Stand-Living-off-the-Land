@@ -1170,7 +1170,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ForestPigeon
   pigeon: {fileID: 2085275857}
   dialogue: {fileID: 589457035}
-  bountyLine: "Remember, Keep the total (today\u2019s stew + today\u2019s hunting) at or below the daily max. Else it's looking too suspicious..."
+  bountyLine: "Remember, keep the total (today\u2019s stew + today\u2019s hunting) at or below the daily max. Otherwise, it'll look too suspicious..."
   stewLine: Make sure to find your way back before the stew is overcooked.
   bountyReadSeconds: 8
   stewReadSeconds: 5
@@ -2840,6 +2840,7 @@ GameObject:
   - component: {fileID: 2056371780}
   - component: {fileID: 2056371782}
   - component: {fileID: 2056371783}
+  - component: {fileID: 2056371784}
   m_Layer: 0
   m_Name: ForestGenerator
   m_TagString: Untagged
@@ -2847,6 +2848,24 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2056371784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2056371779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebcf6b459a3a4f05aba343b727137367, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::ForestBirdFlyby
+  birdPrefab: {fileID: 11400001, guid: 7e107390f20d4b21af4dd85c367a845e, type: 3}
+  flightSeconds: 5
+  distance: 28
+  birdScale: 0.6
+  startViewport: {x: 0.92, y: 0.8}
+  endViewport: {x: -0.2, y: 1.05}
 --- !u!114 &2056371780
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2890,6 +2909,9 @@ MonoBehaviour:
   baseCreatureCount: 250
   creaturesPerDay: 25
   creatureSpacing: 3
+  creatureWallClearance: 2.5
+  creatureTreeClearance: 0.75
+  goatClearingRadius: 6
 --- !u!4 &2056371781
 Transform:
   m_ObjectHideFlags: 0

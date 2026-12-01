@@ -65,7 +65,7 @@ public sealed class KitchenDialogue : MonoBehaviour
 
     public void BeginGreeting()
     {
-        if (GM.CurrentNpcId != 0)
+        if (GM.CurrentNpcId != 0 && !GM.CurrentCustomerIsAfterGame)
         {
             var greeting = PickConversation(dialogueFile.keyGreetings);
             if (greeting.Length > 0)
@@ -88,6 +88,7 @@ public sealed class KitchenDialogue : MonoBehaviour
 
     public Sprite BeginAudit(LossReason outcome)
     {
+        if (!GM.AuditInProgress) return null;
         var (lines, sprite, fallback) = outcome switch
         {
             LossReason.Jail => (dialogueFile.auditFailLines, dialogueFile.auditFailSprite, "Something seems wrong here..."),
@@ -114,25 +115,43 @@ public sealed class KitchenDialogue : MonoBehaviour
 
     public void BeginPersonalDialogue()
     {
-        var personalLines = dialogueFile.betweenCustomers.Where(entry => entry?.afterCustomer == GM.CustomersArrived && entry.playerLines != null)
+        var personalLines = dialogueFile.betweenCustomers.Where(entry => entry != null && entry.afterCustomer > 0 &&
+            entry.afterCustomer == GM.CustomersArrived && entry.playerLines != null)
             .SelectMany(entry => entry.playerLines)
             .Where(line => line != null)
             .Select(line => new DialogueLine { text = line.text, playerSpeaks = true, afterLine = line.afterLine });
         GM.BeginCustomerDialogue(CustomerPhase.BetweenCustomers, personalLines);
     }
 
+    // Element 4's final two lines are choices, not consecutive spoken lines.
+    PersonalDialogueLine[] GoatDecisionLines => dialogueFile.betweenCustomers.Length > 4
+        ? dialogueFile.betweenCustomers[4].playerLines ?? Array.Empty<PersonalDialogueLine>()
+        : Array.Empty<PersonalDialogueLine>();
+    public string FollowChoiceText => GoatDecisionLines.Length >= 2 ? GoatDecisionLines[^2].text : "Go follow her.";
+    public string StayChoiceText => GoatDecisionLines.Length >= 2 ? GoatDecisionLines[^1].text : "Stay for the business.";
+    public DialogueLine[] EndingLines => dialogueFile.endingLines;
+
+    public void BeginGoatDecision()
+    {
+        var lines = GoatDecisionLines;
+        GM.BeginCustomerDialogue(CustomerPhase.BetweenCustomers,
+            lines.Take(Math.Max(0, lines.Length - 2)).Select(line => new DialogueLine { text = line.text, playerSpeaks = true }));
+    }
+
     DialogueLine[] PickConversation(CustomerConversation[] conversations)
     {
-        var matches = conversations.Where(c => c?.npcId == GM.CurrentNpcId &&
+        int npcId = GM.CurrentCustomerIsAfterGame ? 0 : GM.CurrentNpcId;
+        var matches = conversations.Where(c => c?.npcId == npcId &&
             c.lines != null && c.lines.Any(line => !string.IsNullOrWhiteSpace(line?.text))).ToArray();
         if (matches.Length == 0) return Array.Empty<DialogueLine>();
-        int index = GM.CurrentNpcId == 0 ? Random.Range(0, matches.Length)
+        int index = npcId == 0 ? Random.Range(0, matches.Length)
             : Mathf.Clamp(GM.CurrentNpcVisit - 1, 0, matches.Length - 1);
         return matches[index].lines;
     }
 
     void AdvanceDialogue()
     {
+        if (CurtainTransition.IsPlaying || PauseMenu.IsOpen) return;
         if (GM.DayOver && !GM.AuditInProgress) return;
         if (dialogueEffects.FinishTyping()) { AudioManager.Instance?.PlaySFX("pickup"); return; } // click skips the typing
         if (GM.CurrentCustomerLine == null) return;

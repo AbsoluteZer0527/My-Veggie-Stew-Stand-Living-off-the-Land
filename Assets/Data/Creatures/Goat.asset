@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 741084f6207e45df93bf9bfe902b59f8, type: 3}
+  m_Name: Goat
+  m_EditorClassIdentifier: Assembly-CSharp::CreatureData
+  displayName: Goat
+  worldSprite: {fileID: -4802990570011083647, guid: dbce1f753a958da4fadc29814ae5079c, type: 3}
+  attackSprite: {fileID: 0}
+  deathSprite: {fileID: -1895637370, guid: 3e752bc6dd7c54b42bb59993aaa0c2f4, type: 3}
+  groundOffset: 0
+  minSpawnDistance: 2
+  worldScale: 2.5
+  itemIcon: {fileID: -5742778960541632143, guid: 3e752bc6dd7c54b42bb59993aaa0c2f4, type: 3}
+  maxHealth: 5
+  bountyPrice: 1000
+  behaviorPrefab: {fileID: 6369103377733669113, guid: d522ec30c86e42fcb324de5948fa6502, type: 3}

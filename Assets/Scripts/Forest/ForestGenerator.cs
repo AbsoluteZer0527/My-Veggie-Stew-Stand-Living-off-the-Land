@@ -54,6 +54,14 @@ public class ForestGenerator : MonoBehaviour
     public int baseCreatureCount = 250;
     public int creaturesPerDay = 25;
     public float creatureSpacing = 4f;
+    [SerializeField, Min(0f), Tooltip("Extra space between a creature's sprite edge and solid walls, including the painted tree panels.")]
+    float creatureWallClearance = 2.5f;
+    [SerializeField, Min(0f), Tooltip("Extra space between creature sprites and tree/bush sprites.")]
+    float creatureTreeClearance = 0.75f;
+
+    [Header("Goat encounter")]
+    [SerializeField, Min(1f), Tooltip("Keep this clearing and the approach from the door free of trees and bushes.")]
+    float goatClearingRadius = 6f;
 
     // Read by the minimap
     public int[,] Tiles { get; private set; }
@@ -63,11 +71,14 @@ public class ForestGenerator : MonoBehaviour
     public Vector2Int DoorTile => new Vector2Int(width / 2, 0);
     public Vector3 DoorFace => TileToWorld(DoorTile.x, DoorTile.y) + Vector3.forward * (tileSize / 2f);
     public Vector3 SpawnPoint => DoorFace + Vector3.forward * playerSpawnDistance;
+    Vector3 GoatSpawnPoint => TileToWorld(DoorTile.x, Mathf.Max(1, startRoomSize - 1));
 
     readonly List<Vector3> used = new();
+    readonly List<(Vector3 position, float radius)> vegetation = new();
     readonly List<Vector2Int> roomTiles = new(), corridorTiles = new(), floorTiles = new();
     System.Random rng;
     NavMeshData generatedNavMesh;
+    float vegetationReservationRadius;
 
     void OnDestroy()
     {
@@ -89,6 +100,9 @@ public class ForestGenerator : MonoBehaviour
         rng = new System.Random(gm != null ? gm.ForestSeed : 12345);
 
         GenerateLayout();
+        foreach (var prefab in treePrefabs)
+            if (prefab) vegetationReservationRadius = Mathf.Max(vegetationReservationRadius, VegetationRadius(prefab) * 1.3f);
+        if (bushPrefab) vegetationReservationRadius = Mathf.Max(vegetationReservationRadius, VegetationRadius(bushPrefab.gameObject));
         yield return BuildWalls();
         PlaceDoor();
         if (ground)
@@ -271,6 +285,7 @@ public class ForestGenerator : MonoBehaviour
         float scale = Range(0.8f, 1.3f);
         var tree = Instantiate(prefab, p, Quaternion.Euler(0, yaw, 0), transform);
         tree.transform.localScale *= scale;
+        RegisterVegetation(tree);
     }
 
     IEnumerator SpawnBushes()
@@ -284,6 +299,7 @@ public class ForestGenerator : MonoBehaviour
             if (!TryFloorPoint(roomTiles, jitter, bushSpacing, out var p)) continue;
             var bush = Instantiate(bushPrefab, p, Quaternion.identity, transform);
             bush.PickSprite(rng);
+            RegisterVegetation(bush.gameObject);
         }
     }
 
@@ -291,6 +307,11 @@ public class ForestGenerator : MonoBehaviour
     IEnumerator SpawnCreatures(GameManager gm)
     {
         if (!roster) yield break;
+        if (gm && gm.GoatStory.SpecialForest)
+        {
+            SpawnStoryGoat(gm, remains: false);
+            yield break;
+        }
         float jitter = tileSize / 2f - 1f;
         var today = roster.Today(gm != null ? gm.ForestSeed : 12345);   // today's species (see roster's Daily Selection)
         int day = gm != null ? gm.Day : 1;
@@ -299,15 +320,123 @@ public class ForestGenerator : MonoBehaviour
         {
             if (i % 8 == 0) yield return null;
             var species = roster.Pick(rng, today);
-            bool found = TryFloorPoint(floorTiles, jitter, creatureSpacing, out var p,
-                species ? species.minSpawnDistance : 0f);
-            if (!found || !species) continue;
+            if (!species) continue;
+            if (!TryCreaturePoint(species, jitter, out var p)) continue;
             // Consume all rolls for this slot even when it was killed on a previous visit.
             float yaw = Range(0f, 360f);
             if (gm != null && gm.KilledCreatures.Contains(i)) continue;
             var behavior = Instantiate(species.behaviorPrefab, p, Quaternion.Euler(0, yaw, 0), transform);
             behavior.GetComponent<Creature>().Initialize(species, i);
         }
+        if (gm && gm.GoatStory.Killed && gm.GoatDeathDay == gm.Day && gm.GoatPositionSeed == gm.ForestSeed)
+            SpawnStoryGoat(gm, remains: true);
+    }
+
+    void SpawnStoryGoat(GameManager gm, bool remains)
+    {
+        var data = roster.StoryGoat;
+        if (!data) { Debug.LogError("ForestRoster > Story Goat is missing. Assign Data/Creatures/Goat.", roster); return; }
+        if (!data.behaviorPrefab) { Debug.LogError("Goat data > Behavior Prefab is missing. Assign Prefabs/Goat (GoatAI).", data); return; }
+        Vector3 wanted = gm.HasGoatPosition && gm.GoatPositionSeed == gm.ForestSeed ? gm.GoatPosition : GoatSpawnPoint;
+        Vector3 position;
+        bool found = remains ? TryWalkablePoint(wanted, out position) : TryGoatPoint(wanted, data, out position);
+        if (!found)
+        {
+            Debug.LogError("No clear, reachable position for the goat in the start room. Check the ground NavMesh and Goat Clearing Radius.", this);
+            return;
+        }
+        var goat = Instantiate(data.behaviorPrefab, position, Quaternion.identity, transform).GetComponent<Creature>();
+        goat.Initialize(data, int.MaxValue, gm.GoatStory.Health);
+        if (remains) goat.ShowRemains();
+        else gm.RememberGoatPosition(position);
+    }
+
+    bool TryGoatPoint(Vector3 wanted, CreatureData data, out Vector3 point)
+    {
+        float radius = CreatureRadius(data);
+        var candidates = new List<Vector3> { wanted };
+        // A rejected point must not silently remove the only creature. Search the interior of the main room.
+        var interior = new List<Vector3>();
+        int half = startRoomSize / 2;
+        for (int x = DoorTile.x - half + 1; x < DoorTile.x - half + startRoomSize - 1; x++)
+        for (int y = 2; y < startRoomSize; y++) interior.Add(TileToWorld(x, y));
+        interior.Sort((a, b) => (a - GoatSpawnPoint).sqrMagnitude.CompareTo((b - GoatSpawnPoint).sqrMagnitude));
+        candidates.AddRange(interior);
+        var path = new NavMeshPath();
+        foreach (var candidate in candidates)
+        {
+            if (!TryWalkablePoint(candidate, out point) || !ClearsScenery(point, radius)) continue;
+            if (!TryWalkablePoint(SpawnPoint, out var entrance) ||
+                !NavMesh.CalculatePath(entrance, point, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete) continue;
+            return true;
+        }
+        point = default;
+        return false;
+    }
+
+    bool TryCreaturePoint(CreatureData species, float jitter, out Vector3 point)
+    {
+        float radius = CreatureRadius(species);
+        for (int attempt = 0; attempt < 40; attempt++)
+        {
+            var tile = floorTiles[rng.Next(floorTiles.Count)];
+            Vector3 wanted = TileToWorld(tile.x, tile.y) + new Vector3(Range(-jitter, jitter), 0f, Range(-jitter, jitter));
+            if (!TryWalkablePoint(wanted, out var p) ||
+                (p - SpawnPoint).sqrMagnitude < species.minSpawnDistance * species.minSpawnDistance ||
+                !ClearsScenery(p, radius) || !TryUse(p, creatureSpacing)) continue;
+            point = p;
+            return true;
+        }
+        point = default;
+        return false;
+    }
+
+    static bool TryWalkablePoint(Vector3 wanted, out Vector3 point)
+    {
+        // A wide search can snap onto a wall top or the opposite side of a wall.
+        if (NavMesh.SamplePosition(wanted, out var hit, 0.75f, NavMesh.AllAreas) && Mathf.Abs(hit.position.y - wanted.y) < 0.5f)
+        {
+            point = hit.position;
+            return true;
+        }
+        point = default;
+        return false;
+    }
+
+    static float CreatureRadius(CreatureData data)
+    {
+        var body = data.behaviorPrefab.GetComponent<Creature>();
+        if (!body || !body.Visual || !data.worldSprite) return 0.5f;
+        float visualScale = body.transform.InverseTransformVector(body.Visual.transform.TransformVector(Vector3.right)).magnitude;
+        return Mathf.Max(0.5f, data.worldSprite.bounds.extents.x * visualScale * data.worldScale);
+    }
+
+    bool ClearsScenery(Vector3 p, float radius)
+    {
+        if (!ForestSpawnGeometry.ClearsWalls(Tiles, Wall, tileSize, p.x, p.z, radius + creatureWallClearance)) return false;
+        foreach (var obstacle in vegetation)
+        {
+            Vector3 delta = p - obstacle.position;
+            delta.y = 0f;
+            float distance = radius + obstacle.radius + creatureTreeClearance;
+            if (delta.sqrMagnitude < distance * distance) return false;
+        }
+        return true;
+    }
+
+    void RegisterVegetation(GameObject obj) => vegetation.Add((obj.transform.position, VegetationRadius(obj)));
+
+    static float VegetationRadius(GameObject obj)
+    {
+        float radius = 0.5f;
+        foreach (var sprite in obj.GetComponentsInChildren<SpriteRenderer>())
+        {
+            if (!sprite.sprite) continue;
+            Vector3 offset = sprite.transform.position - obj.transform.position;
+            offset.y = 0f;
+            radius = Mathf.Max(radius, offset.magnitude + sprite.sprite.bounds.extents.x * Mathf.Abs(sprite.transform.lossyScale.x));
+        }
+        return radius;
     }
 
     // ---------------- Helpers ----------------
@@ -327,6 +456,11 @@ public class ForestGenerator : MonoBehaviour
     bool TryUse(Vector3 p, float spacing)
     {
         if ((p - SpawnPoint).sqrMagnitude < spawnClearRadius * spawnClearRadius) return false;
+        // Reserve the goat's clearing and its visible approach before placing any trees or bushes.
+        float clearing = goatClearingRadius + vegetationReservationRadius;
+        if (GameManager.I && GameManager.I.GoatForestSeed == GameManager.I.ForestSeed &&
+            ForestSpawnGeometry.SegmentDistanceSquared(p.x, p.z, SpawnPoint.x, SpawnPoint.z, GoatSpawnPoint.x, GoatSpawnPoint.z) <
+                clearing * clearing) return false;
         foreach (var u in used)
             if ((u - p).sqrMagnitude < spacing * spacing) return false;
         used.Add(p);

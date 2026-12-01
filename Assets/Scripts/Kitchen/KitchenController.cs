@@ -53,8 +53,20 @@ public class KitchenController : MonoBehaviour
     [SerializeField] Sprite[] randomNpcSprites = System.Array.Empty<Sprite>();
     [Tooltip("Give each key character a unique positive ID, a name, and a sprite.")]
     [SerializeField] KeyNpc[] keyNpcs = System.Array.Empty<KeyNpc>();
-    [Tooltip("Choose who arrives on a numbered visit. Visit 1 opens the day.")]
+    [Tooltip("Normal stew customers, including IRS. Visit numbers continue across days; nightly audits are separate.")]
     [SerializeField] KeyVisit[] keyVisits = System.Array.Empty<KeyVisit>();
+
+    [Header("After-game random customer pool")]
+    [SerializeField] Sprite[] afterGameRandomNpcSprites = System.Array.Empty<Sprite>();
+    [SerializeField, NpcReference(false)] int[] afterGameNpcIds = { 2, 4 };
+
+    [Header("Story ending")]
+    [SerializeField] KitchenEnding ending;
+    [SerializeField, Range(0.1f, 1f)] float confrontationExitSpeedFactor = 0.3f;
+
+    [Header("Bird farewell")]
+    [SerializeField] BirdFlight birdPrefab;
+    [SerializeField, Min(0.1f)] float birdDepartureSeconds = 2.2f;
 
     [Header("Pot")]
     public GameObject soupVisual, readyVisual, overcookedVisual;
@@ -67,9 +79,10 @@ public class KitchenController : MonoBehaviour
     bool customerEntering;
     Coroutine customerWalk;
     bool auditStarted, auditorTalking;
+    bool debugGoatNextDay;
     KitchenDialogue dialogue;
     PigeonDelivery pigeonDelivery;
-    bool CanServe => !customerEntering && GM.Phase == CustomerPhase.AtCounter && GM.CurrentCustomerLine == null && !GM.DayOver;
+    bool CanServe => !customerEntering && GM.Phase == CustomerPhase.AtCounter && GM.CurrentCustomerLine == null && !GM.DayOver && !GM.StoryInputLocked;
     GameManager GM => GameManager.I;
 
     void Start()
@@ -80,6 +93,7 @@ public class KitchenController : MonoBehaviour
         if (customerRenderer) defaultCustomerSprite = customerRenderer.sprite;
         dialogue = GetComponent<KitchenDialogue>();
         dialogue.Initialize(ResumeConversation);
+        GM.InitializeDebugButtons(showPlaytestButtons);
         pigeonDelivery = GetComponent<PigeonDelivery>();
         pigeonDelivery.Initialize(cam, ResumeConversation);
         // Old button bar is optional: leave the prefab empty when using IngredientTable runners.
@@ -112,7 +126,7 @@ public class KitchenController : MonoBehaviour
     public bool TryAddIngredient(IngredientData ing)
     {
         Deselect();
-        if (GM.DayOver || !GM.AddIngredient(ing))
+        if (GM.DayOver || GM.StoryInputLocked || !GM.AddIngredient(ing))
         {
             AudioManager.Instance?.PlaySFX("reject");
             return false;
@@ -147,6 +161,7 @@ public class KitchenController : MonoBehaviour
         {
             GM.SellSoup(Mathf.RoundToInt(RollSoupPrice(soup.Count) * Upgrades.StewValueMultiplier)); // Spices upgrade
             GM.CurrentOrder.Clear();
+            GM.MarkCustomerServed();
             dialogue.BeginFarewell();
         }
         else
@@ -171,7 +186,7 @@ public class KitchenController : MonoBehaviour
     void Update()
     {
         if (GM.AuditInProgress && !auditStarted && !CurtainTransition.IsPlaying) BeginAudit();
-        bool busy = GM.DayOver;
+        bool busy = GM.DayOver || GM.StoryInputLocked;
         if (CanServe && !GM.ForestUnlocked && (GM.ForestDialoguePending ||
             (GM.CustomersArrived >= 3 && GM.Soup == SoupState.Cooking)))
         {
@@ -186,7 +201,7 @@ public class KitchenController : MonoBehaviour
         }
         cookButton.interactable    = !busy && GM.Soup == SoupState.Filling;
         serveButton.interactable   = CanServe && GM.Soup == SoupState.Ready;
-        discardButton.interactable = !GM.DayOver && GM.Soup != SoupState.Empty;
+        discardButton.interactable = !busy && GM.Soup != SoupState.Empty;
 
         if (soupVisual) soupVisual.SetActive(GM.Soup == SoupState.Cooking);
         if (readyVisual) readyVisual.SetActive(GM.Soup == SoupState.Ready);
@@ -195,30 +210,76 @@ public class KitchenController : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showPlaytestButtons || !GM || GM.DayOver || CurtainTransition.IsPlaying) return;
+        if (!GM || !GM.ShowPlaytestButtons || GM.DayOver || GM.StoryInputLocked || GM.BirdDeparturePending || CurtainTransition.IsPlaying || PauseMenu.IsOpen) return;
         if (GUI.Button(new Rect(Screen.width - 174f, 8f, 166f, 30f), "End day (playtest)"))
             GM.EndDay();
         if (!GM.DayOver && GUI.Button(new Rect(Screen.width - 174f, 42f, 166f, 30f), "Skip NPC (playtest)"))
         {
             if (customerWalk != null) StopCoroutine(customerWalk);
+            customerEntering = false;
+            customerWalk = null;
             dialogue.Hide();
             GM.SkipCustomerForPlaytest();
+            GM.MarkCustomerServed(); // debug skip simulates a completed customer
+            GM.CustomerDeparts();
             pigeonDelivery.CloseLetterForPlaytest();
-            NewCustomer();
+            if (GM.BirdDeparturePending) ResumeConversation();
+            else NewCustomer();
         }
         bool wasEnabled = GUI.enabled;
-        GUI.enabled = wasEnabled && !GM.DayOver && GM.Soup == SoupState.Cooking;
+        GUI.enabled = wasEnabled && CanServe && GM.CurrentOrder.Count > 0;
         if (GUI.Button(new Rect(Screen.width - 174f, 76f, 166f, 30f), "Skip cooking (playtest)"))
             GM.SkipCookingForPlaytest();
         GUI.enabled = wasEnabled;
+        if (GUI.Button(new Rect(Screen.width - 228f, 110f, 220f, 30f), "NPC1 -> Goat (playtest)")) JumpToGoatFarewell();
+    }
+
+    void JumpToGoatFarewell()
+    {
+        var npc = keyNpcs.FirstOrDefault(k => k != null && k.npcId == 1);
+        if (npc == null) return;
+        if (customerWalk != null) StopCoroutine(customerWalk);
+        customerEntering = false;
+        customerWalk = null;
+        dialogue.Hide();
+        pigeonDelivery.CloseLetterForPlaytest();
+        GM.PrepareGoatFarewellForPlaytest(keyVisits);
+        GM.CustomerArrives(1, npc.sprite);
+        GM.MarkCustomerServed();
+        customer.position = customerStop;
+        customer.gameObject.SetActive(true);
+        if (customerRenderer) customerRenderer.sprite = npc.sprite;
+        debugGoatNextDay = true;
+        dialogue.BeginFarewell();
+        ResumeConversation();
     }
 
     void NewCustomer()
     {
+        if (GM.GoatStory.BeginConfrontation())
+        {
+            var returningNpc = keyNpcs.First(k => k != null && k.npcId == 1);
+            GM.CustomerArrives(1, returningNpc.sprite, confrontation: true);
+            GM.CurrentOrder.Clear();
+            dialogue.BeginGreeting();
+            customer.gameObject.SetActive(true);
+            if (customerRenderer) customerRenderer.sprite = returningNpc.sprite;
+            customerWalk = StartCoroutine(MoveCustomer(true));
+            return;
+        }
+        bool afterGame = GM.GoatStory.Stage == GoatStoryStage.AfterGame;
         var visit = keyVisits.FirstOrDefault(v => v?.visitNumber == GM.CustomersArrived + 1);
         var npc = keyNpcs.FirstOrDefault(k => k != null && k.npcId > 0 && k.npcId == visit?.npcId);
         var sprite = npc == null ? Pick(randomNpcSprites.Where(s => s).ToArray()) : npc.sprite;
-        GM.CustomerArrives(npc?.npcId ?? 0, sprite ? sprite : defaultCustomerSprite);
+        if (afterGame)
+        {
+            var pool = keyNpcs.Where(k => k != null && k.npcId != 1 && k.npcId != 3 && k.npcId != 99 && afterGameNpcIds.Contains(k.npcId)).ToArray();
+            var extras = afterGameRandomNpcSprites.Where(s => s).ToArray();
+            int pick = Random.Range(0, Mathf.Max(1, pool.Length + extras.Length));
+            npc = pick < pool.Length ? pool[pick] : null;
+            sprite = npc != null ? npc.sprite : extras.Length > 0 ? extras[pick - pool.Length] : defaultCustomerSprite;
+        }
+        GM.CustomerArrives(npc?.npcId ?? 0, sprite ? sprite : defaultCustomerSprite, afterGame: afterGame);
         PickOrder();
         dialogue.BeginGreeting();
 
@@ -259,6 +320,7 @@ public class KitchenController : MonoBehaviour
     // End of day: current customer leaves, the IRS walks in and says the pass/fail lines.
     void BeginAudit()
     {
+        if (!GM.AuditInProgress || auditStarted) return;
         auditStarted = true;
         StopAllCoroutines();          // cancel any customer walk in progress
         customerEntering = false;
@@ -300,6 +362,26 @@ public class KitchenController : MonoBehaviour
             return;
         }
         if (GM.DayOver) return;                                 // night screen / loss screen
+        if (GM.BirdDeparturePending && customerEntering) return;
+        if (GM.GoatStory.Stage == GoatStoryStage.Ending) return;
+        if (GM.GoatStory.Stage == GoatStoryStage.Choice)
+        {
+            customer.gameObject.SetActive(false);
+            if (GM.CurrentCustomerLine != null) dialogue.Show(null);
+            else
+            {
+                dialogue.Hide();
+                ending.ShowChoices(dialogue.FollowChoiceText, dialogue.StayChoiceText, ChooseGoatEnding);
+            }
+            return;
+        }
+        if (GM.CurrentCustomerIsConfrontation && GM.Phase == CustomerPhase.AtCounter && GM.CurrentCustomerLine == null)
+        {
+            GM.BeginCustomerDialogue(CustomerPhase.Farewell, System.Array.Empty<DialogueLine>());
+            customerWalk = StartCoroutine(LeaveConfrontation());
+            return;
+        }
+        if (GM.CurrentCustomerIsConfrontation && GM.Phase == CustomerPhase.Farewell) return;
 
         customer.gameObject.SetActive(GM.Phase != CustomerPhase.BetweenCustomers);
         pigeonDelivery.Refresh();
@@ -311,12 +393,23 @@ public class KitchenController : MonoBehaviour
         }
         if (GM.CurrentCustomerLine == null && GM.Phase == CustomerPhase.Farewell)
         {
+            if (GM.BirdDeparturePending)
+            {
+                if (!customerEntering) customerWalk = StartCoroutine(FlyBirdAway());
+                return;
+            }
             dialogue.BeginPersonalDialogue();
-            customerWalk = StartCoroutine(MoveCustomer(false));
+            customerWalk = StartCoroutine(DepartCustomer());
             return;
         }
         if (GM.Phase == CustomerPhase.BetweenCustomers && GM.CurrentCustomerLine == null)
         {
+            if (debugGoatNextDay)
+            {
+                debugGoatNextDay = false;
+                GM.StartGoatDayForPlaytest();
+                return;
+            }
             NewCustomer();
             return;
         }
@@ -330,7 +423,53 @@ public class KitchenController : MonoBehaviour
         GM.GetComponent<CurtainTransition>().Close(GM.FinishAudit);
     }
 
-    IEnumerator MoveCustomer(bool arriving, bool resume = true)
+    IEnumerator DepartCustomer()
+    {
+        yield return MoveCustomer(false, resume: false);
+        GM.CustomerDeparts();
+        ResumeConversation();
+    }
+
+    IEnumerator LeaveConfrontation()
+    {
+        yield return MoveCustomer(false, resume: false, durationFactor: confrontationExitSpeedFactor);
+        GM.GoatStory.FinishConfrontation();
+        dialogue.BeginGoatDecision();
+        ResumeConversation();
+    }
+
+    void ChooseGoatEnding(bool follow)
+    {
+        if (!GM.GoatStory.Choose(follow)) return;
+        if (follow) ending.PlayEnding(dialogue.EndingLines);
+        else ResumeConversation();
+    }
+
+    IEnumerator FlyBirdAway()
+    {
+        customerEntering = true;
+        dialogue.Hide();
+        Vector3 start = customerRenderer ? customerRenderer.bounds.center : customer.position + Vector3.up;
+        customer.gameObject.SetActive(false); // remove the human sprite and its ground shadow together
+        if (birdPrefab && cam)
+        {
+            var bird = Instantiate(birdPrefab, start, cam.transform.rotation, transform);
+            float depth = cam.WorldToViewportPoint(start).z;
+            Vector3 end = cam.ViewportToWorldPoint(new Vector3(-0.2f, 1.2f, depth));
+            yield return bird.Fly(cam, start, end, birdDepartureSeconds, 0.65f);
+            Destroy(bird.gameObject);
+        }
+        else Debug.LogWarning("Bird farewell needs a Bird Flight prefab and a camera.", this);
+
+        GM.CompleteBirdDeparture();
+        GM.CustomerDeparts();
+        customerEntering = false;
+        customerWalk = null;
+        dialogue.BeginPersonalDialogue();
+        ResumeConversation();
+    }
+
+    IEnumerator MoveCustomer(bool arriving, bool resume = true, float durationFactor = 1f)
     {
         customerEntering = true;
         dialogue.Hide();
@@ -345,9 +484,10 @@ public class KitchenController : MonoBehaviour
 
         Vector3 start = arriving ? offscreen : customer.position;
         Vector3 end = arriving ? customerStop : offscreen;
-        for (float elapsed = 0f; elapsed < entranceDuration; elapsed += Time.deltaTime)
+        float duration = Mathf.Max(0.01f, entranceDuration * durationFactor);
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.deltaTime)
         {
-            float t = elapsed / entranceDuration;
+            float t = elapsed / duration;
             float slide = Mathf.SmoothStep(0f, 1f, t);
             float bob = Mathf.Abs(Mathf.Sin(slide * Mathf.PI * 4f)) * stepHeight;
             customer.position = Vector3.Lerp(start, end, slide) + Vector3.up * bob;

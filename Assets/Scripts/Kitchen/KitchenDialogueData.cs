@@ -24,6 +24,14 @@ public sealed class KitchenDialogueData : ScriptableObject
     [Tooltip("Player lines to play at the empty counter after the numbered customer leaves.")]
     public BetweenCustomerDialogue[] betweenCustomers = Array.Empty<BetweenCustomerDialogue>();
 
+    [Header("Ending dialogue")]
+    [Tooltip("Played over Ending after the white reveal and image hold configured in KitchenEnding. Player Speaks selects the MC box; unchecked selects NPC.")]
+    public DialogueLine[] endingLines =
+    {
+        new DialogueLine { text = "NPC dialogue placeholder." },
+        new DialogueLine { text = "MC dialogue placeholder.", playerSpeaks = true }
+    };
+
     [Header("Cooking for the third customer")]
     public DialogueLine[] forestUnlockLines;
 

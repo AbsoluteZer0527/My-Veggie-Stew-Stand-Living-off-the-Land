@@ -7,6 +7,8 @@ public sealed class CreatureData : ScriptableObject
     public Sprite worldSprite;
     [Tooltip("Optional. Shown while this creature winds up and attacks (e.g. Goose attack).")]
     public Sprite attackSprite;
+    [Tooltip("Optional remains left on the ground instead of removing this creature after death.")]
+    public Sprite deathSprite;
     [Tooltip("Feet are placed on the ground automatically. Nudge here in world units: + raises, - sinks " +
              "(e.g. -0.05 if a shadow or stray pixels sit below the feet).")]
     public float groundOffset = 0f;

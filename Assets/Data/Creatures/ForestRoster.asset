@@ -37,3 +37,4 @@ MonoBehaviour:
   dailySelection: 1
   minSpeciesPerDay: 4
   maxSpeciesPerDay: 5
+  storyGoat: {fileID: 11400000, guid: b311832a68a34701bfe92a41a7eadb26, type: 2}

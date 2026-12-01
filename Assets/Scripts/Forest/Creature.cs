@@ -24,11 +24,11 @@ public sealed class Creature : MonoBehaviour
     Vector3 visualRestPosition, previousPosition;
     float stepPhase, bounceWeight;
 
-    public void Initialize(CreatureData data, int spawnId)
+    public void Initialize(CreatureData data, int spawnId, int? remainingHealth = null)
     {
         Data = data;
         SpawnId = spawnId;
-        hp = data.maxHealth;
+        hp = remainingHealth ?? data.maxHealth;
         restingMaterial = visual.sharedMaterial;
         transform.localScale = Vector3.one * data.worldScale;
         visualRestPosition = visual.transform.localPosition;
@@ -85,8 +85,8 @@ public sealed class Creature : MonoBehaviour
     {
         if (hp <= 0 || dmg <= 0) return;
         hp -= dmg;
+        ai.OnDamaged(Mathf.Max(0, hp));
         if (hp <= 0) { Die(); return; }
-        ai.OnHurt();
         if (flash != null) StopCoroutine(flash);
         flash = StartCoroutine(Flash());
     }
@@ -121,7 +121,19 @@ public sealed class Creature : MonoBehaviour
             gm.ShowMessage(Upgrades.IsBountyDoubled(Data) ? $"<color=#FFD44D>+{bounty}</color>" : $"+{bounty}",
                 1.2f, Data.itemIcon);
         }
-        StartCoroutine(FallOver());
+        if (Data.deathSprite) ShowRemains();
+        else StartCoroutine(FallOver());
+    }
+
+    // Also used when restoring the goat's remains on a later visit. Never awards a second bounty.
+    public void ShowRemains()
+    {
+        hp = 0;
+        ai.enabled = false;
+        GetComponent<UnityEngine.AI.NavMeshAgent>().enabled = false;
+        SetSprite(Data.deathSprite);
+        foreach (var collider in GetComponentsInChildren<Collider>()) collider.enabled = false;
+        if (visual.TryGetComponent<Billboard>(out var billboard)) billboard.enabled = true;
     }
 
     // Tips the sprite backwards, hinged at its feet, then removes the creature.

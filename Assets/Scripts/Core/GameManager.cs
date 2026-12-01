@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.InputSystem;
 
 public enum SoupState { Empty, Filling, Cooking, Ready, Ruined }
 public enum CustomerPhase { AtCounter, Farewell, BetweenCustomers }
@@ -77,11 +78,33 @@ public class GameManager : MonoBehaviour
     int lastDialogueAdvanceFrame;
     public bool ForestUnlocked { get; private set; }
     public bool ForestDialoguePending { get; private set; }
+    public bool BirdDeparturePending { get; private set; }
+    public bool BirdDeparted { get; private set; }
+    public bool ForestBirdSeen { get; private set; }
+    public GoatStoryProgress GoatStory { get; private set; } = new();
+    public bool CurrentCustomerIsConfrontation { get; private set; }
+    public bool CurrentCustomerIsAfterGame { get; private set; }
+    bool currentCustomerServed;
+    public bool StoryInputLocked => GoatStory.IsModal ||
+        (CurrentNpcId == 1 && CurrentNpcVisit >= 4 && Phase != CustomerPhase.AtCounter);
+    // The last visits must finish before night can discard the current customer. Cooking still advances.
+    bool ProtectStoryDialogue => GoatStory.IsModal || (CurrentNpcId == 1 && CurrentNpcVisit >= 4);
+    public bool ShowPlaytestButtons { get; private set; }
+    bool debugButtonsInitialized;
+    public Vector3 GoatPosition { get; private set; }
+    public int GoatPositionSeed { get; private set; }
+    public int GoatForestSeed { get; private set; }
+    public bool HasGoatPosition { get; private set; }
+    public int GoatDeathDay { get; private set; } = -1;
     readonly Queue<DialogueLine> customerLines = new();
     public DialogueLine CurrentCustomerLine => customerLines.Count > 0 ? customerLines.Peek() : null;
 
-    public void CustomerArrives(int npcId, Sprite sprite)
+    public void CustomerArrives(int npcId, Sprite sprite, bool confrontation = false, bool afterGame = false)
     {
+        AuditorPresent = false; // even the IRS can arrive as a normal stew customer
+        CurrentCustomerIsConfrontation = confrontation;
+        CurrentCustomerIsAfterGame = afterGame;
+        currentCustomerServed = false;
         CustomersArrived++;
         CurrentNpcId = npcId;
         if (npcId > 0)
@@ -92,6 +115,64 @@ public class GameManager : MonoBehaviour
         }
         else CurrentNpcVisit = 0;
         CurrentNpcSprite = sprite;
+    }
+
+    public void MarkCustomerServed() => currentCustomerServed = true;
+
+    public void CustomerDeparts() => GoatStory.CustomerLeft(CustomersArrived, currentCustomerServed);
+
+    public void RememberGoatPosition(Vector3 position)
+    {
+        GoatPosition = position;
+        GoatPositionSeed = ForestSeed;
+        HasGoatPosition = true;
+    }
+
+    public void RecordGoatDamage(int remainingHealth, Vector3 position)
+    {
+        RememberGoatPosition(position);
+        GoatStory.Damage(remainingHealth);
+        if (GoatStory.Killed) GoatDeathDay = Day;
+    }
+
+    public void InitializeDebugButtons(bool initiallyVisible)
+    {
+        if (debugButtonsInitialized) return;
+        ShowPlaytestButtons = initiallyVisible;
+        debugButtonsInitialized = true;
+    }
+
+    public void PrepareGoatFarewellForPlaytest(IEnumerable<KeyVisit> visits)
+    {
+        DiscardSoup();
+        CurrentOrder.Clear();
+        customerLines.Clear();
+        GoatStory = new GoatStoryProgress();
+        HasGoatPosition = false;
+        GoatDeathDay = -1;
+        CurrentCustomerIsConfrontation = CurrentCustomerIsAfterGame = false;
+        keyNpcVisits.Clear();
+        foreach (var visit in visits)
+        {
+            if (visit == null || visit.visitNumber >= 55 || visit.npcId <= 0) continue;
+            keyNpcVisits.TryGetValue(visit.npcId, out int count);
+            keyNpcVisits[visit.npcId] = count + 1;
+        }
+        CustomersArrived = 54;
+        ForestUnlocked = true;
+        ForestDialoguePending = false;
+        DeliveryStage = PigeonDeliveryStage.Complete;
+        LetterBackRevealed = true;
+        BirdDeparturePending = false;
+        BirdDeparted = ForestBirdSeen = true;
+        CleanMoney = DirtyMoney = LaunderCapacity = 0;
+        Savings = System.Math.Max(Savings, RentDue * 3);
+        TimeLeft = dayLength;
+    }
+
+    public void StartGoatDayForPlaytest()
+    {
+        if (!DayOver && GoatStory.Stage == GoatStoryStage.NextDay) StartNextDay();
     }
 
     public void SkipCustomerForPlaytest()
@@ -125,7 +206,25 @@ public class GameManager : MonoBehaviour
             LetterBackRevealed = true;
         lastDialogueAdvanceFrame = Time.frameCount;
         if (line.afterLine == AfterDialogueLine.UnlockForest) ForestUnlocked = true;
+        if (line.afterLine == AfterDialogueLine.BirdDeparture && !BirdDeparted)
+            BirdDeparturePending = true;
+        if (line.afterLine == AfterDialogueLine.ScheduleGoat) GoatStory.Schedule(Day);
         HasAdvancedDialogue = true;
+    }
+
+    public void CompleteBirdDeparture()
+    {
+        if (!BirdDeparturePending) return;
+        BirdDeparturePending = false;
+        BirdDeparted = true;
+    }
+
+    // Consumed only after the forest is ready and the curtain has opened. Kept across days and scenes.
+    public bool TryTakeForestBirdFlyby()
+    {
+        if (!BirdDeparted || ForestBirdSeen || DayOver) return false;
+        ForestBirdSeen = true;
+        return true;
     }
 
     public void AdvancePigeonFlight(float progress)
@@ -250,6 +349,11 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
+        var keys = Keyboard.current;
+        if (keys != null && (keys.numpadPlusKey.wasPressedThisFrame ||
+            (keys.equalsKey.wasPressedThisFrame && (keys.leftShiftKey.isPressed || keys.rightShiftKey.isPressed))))
+            ShowPlaytestButtons = !ShowPlaytestButtons;
+        if (BirdDeparturePending || StoryInputLocked) return;
         if (DayOver)
         {
             // The audit happens in the kitchen: if the day ended in the forest (or mid-door), go back.
@@ -257,8 +361,9 @@ public class GameManager : MonoBehaviour
                 CurtainTransition.TransitionTo("Kitchen");
             return;
         }
-        float elapsed = Mathf.Min(Time.deltaTime, TimeLeft);
+        float elapsed = ProtectStoryDialogue ? Time.deltaTime : Mathf.Min(Time.deltaTime, TimeLeft);
         AdvanceSoupTimer(elapsed);                                           // soup keeps cooking while the clock is held
+        if (ProtectStoryDialogue) return;
         TimeLeft -= Mathf.Min(elapsed, Mathf.Max(0f, TimeLeft - MinTimeLeft));
         if (TimeLeft <= 0f) EndDay();
     }
@@ -266,7 +371,7 @@ public class GameManager : MonoBehaviour
     // Jump the clock forward (e.g. passing out in the forest). The soup keeps cooking through the skipped time.
     public void SkipDayTime(float fraction)
     {
-        if (DayOver) return;
+        if (DayOver || BirdDeparturePending || ProtectStoryDialogue) return;
         float skip = Mathf.Min(dayLength * fraction, Mathf.Max(0f, TimeLeft - MinTimeLeft));
         AdvanceSoupTimer(skip);
         TimeLeft -= skip;
@@ -314,7 +419,14 @@ public class GameManager : MonoBehaviour
 
     public void SkipCookingForPlaytest()
     {
-        if (DayOver || Soup != SoupState.Cooking) return;
+        if (DayOver || BirdDeparturePending || StoryInputLocked || Phase != CustomerPhase.AtCounter ||
+            CurrentCustomerLine != null || CurrentOrder.Count == 0) return;
+
+        // Prepare the exact order, replacing any partial, incorrect, or overcooked stew.
+        DiscardSoup();
+        PotContents.AddRange(CurrentOrder);
+        Soup = SoupState.Filling;
+        StartCooking(); // preserve the tutorial's forest-unlock trigger and normal cooking setup
         AdvanceSoupTimer(SoupTimeLeft);
     }
 
@@ -395,7 +507,7 @@ public class GameManager : MonoBehaviour
     // 1) Timer hit 0: gameplay freezes and the IRS visits the kitchen (KitchenController runs the visit).
     public void EndDay()
     {
-        if (DayOver) return;
+        if (DayOver || BirdDeparturePending || ProtectStoryDialogue) return;
         AuditOutcome = !AuditPassed ? LossReason.Jail :
             OpeningBalance < 0 && Savings - RentDue < 0 ? LossReason.Evicted : LossReason.None;
         Night = NightPhase.Audit;
@@ -413,8 +525,10 @@ public class GameManager : MonoBehaviour
     // The IRS visitor uses the normal customer slot, but doesn't count as a story visit.
     public void AuditorArrives(int npcId, Sprite sprite)
     {
+        if (!AuditInProgress) return; // NPC identity alone must never start an inspection
         AuditorPresent = true;
         CurrentNpcId = npcId;
+        CurrentNpcVisit = 0; // audit dialogue has no numbered customer visit
         CurrentNpcSprite = sprite;
     }
 
@@ -452,6 +566,7 @@ public class GameManager : MonoBehaviour
     void StartNextDay()
     {
         Day++;
+        GoatStory.StartDay(Day);
         CleanMoney = 0;
         DirtyMoney = 0;
         LaunderCapacity = 0;
@@ -465,10 +580,14 @@ public class GameManager : MonoBehaviour
         CurrentOrder.Clear();
         customerLines.Clear();
         Phase = CustomerPhase.BetweenCustomers;
+        CurrentNpcId = 0;
+        CurrentNpcVisit = 0;
+        CurrentCustomerIsConfrontation = CurrentCustomerIsAfterGame = false;
 
         // New forest.
         ForestSeed = debugSeed != 0 ? debugSeed : Random.Range(1, int.MaxValue);
         KilledCreatures.Clear();
+        GoatForestSeed = GoatStory.SpecialForest ? ForestSeed : 0;
         VisitedForestTiles = null;
 
         CurtainTransition.TransitionTo("Kitchen", startClosed: true);  // curtain opens on the new morning

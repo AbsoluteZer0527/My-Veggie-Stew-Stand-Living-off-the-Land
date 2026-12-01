@@ -27,7 +27,7 @@ public class SceneDoor : MonoBehaviour, IPointerClickHandler
 
     void Travel()
     {
-        if (GameManager.I != null && GameManager.I.DayOver) return;
+        if (GameManager.I != null && (GameManager.I.DayOver || GameManager.I.BirdDeparturePending || GameManager.I.StoryInputLocked)) return;
         AudioManager.Instance?.PlaySFX("pickup");
         CurtainTransition.TransitionTo(sceneToLoad);
     }

@@ -36,7 +36,7 @@ public sealed class PauseMenu : MonoBehaviour
 
     void Update()
     {
-        if (!IsMain || busy) return;
+        if (!IsMain || busy || GameManager.I.GoatStory.Stage == GoatStoryStage.Ending) return;
         var keyboard = Keyboard.current;
         if (keyboard == null || !keyboard.escapeKey.wasPressedThisFrame) return;
 
