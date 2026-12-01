@@ -118,10 +118,10 @@ TextureImporter:
       name: Trees 1_0
       rect:
         serializedVersion: 2
-        x: 7
-        y: 85
-        width: 375
-        height: 926
+        x: 0
+        y: 58
+        width: 382
+        height: 953
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,7 +130,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: feb3a36903d15433dbbb50486d0ca565
+      spriteID: 89ad0dae60334b34f874d7027f2688d3
       internalID: -4040733395770150372
       vertices: []
       indices: 
@@ -141,9 +141,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 391
-        y: 65
-        width: 518
-        height: 979
+        y: 37
+        width: 520
+        height: 1007
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -152,7 +152,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2ca955d0ee0b84a17bc0b2126c2a0b32
+      spriteID: c2df5932b30ae414aa53c80b34097936
       internalID: -1731063430
       vertices: []
       indices: 
@@ -162,10 +162,10 @@ TextureImporter:
       name: Trees 1_2
       rect:
         serializedVersion: 2
-        x: 915
-        y: 43
-        width: 533
-        height: 1012
+        x: 912
+        y: 656
+        width: 4
+        height: 4
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -174,7 +174,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 921499cf6f3a64ca7aa0d5e3c3a85c16
+      spriteID: de883e43a3ae0324ba38ad6e7749cb1d
       internalID: 1240498933
       vertices: []
       indices: 
@@ -184,10 +184,10 @@ TextureImporter:
       name: Trees 1_3
       rect:
         serializedVersion: 2
-        x: 1483
-        y: 553
-        width: 8
-        height: 10
+        x: 915
+        y: 32
+        width: 533
+        height: 1024
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -196,7 +196,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 30ef7684ccdbe4ce683b87b480ece01c
+      spriteID: d551212e7875f9448a7da6ec9e5df40b
       internalID: 1889791867
       vertices: []
       indices: 
@@ -206,10 +206,10 @@ TextureImporter:
       name: Trees 1_4
       rect:
         serializedVersion: 2
-        x: 1484
-        y: 40
-        width: 431
-        height: 992
+        x: 1460
+        y: 22
+        width: 455
+        height: 1028
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -218,30 +218,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 871083bb21fd04957baf3c030bd87111
+      spriteID: e10e6a3d9fc3f154abb032d9a2fc1648
       internalID: 1415107336
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Trees 1_5
-      rect:
-        serializedVersion: 2
-        x: 1487
-        y: 547
-        width: 7
-        height: 7
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a7b5735a323114d39970681d55652bc5
-      internalID: 1620826017
       vertices: []
       indices: 
       edges: []
@@ -269,7 +247,6 @@ TextureImporter:
       Trees 1_2: 1240498933
       Trees 1_3: 1889791867
       Trees 1_4: 1415107336
-      Trees 1_5: 1620826017
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

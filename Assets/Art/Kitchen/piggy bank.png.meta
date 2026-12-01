@@ -118,9 +118,9 @@ TextureImporter:
       name: piggy bank_0
       rect:
         serializedVersion: 2
-        x: 1038
+        x: 1018
         y: 383
-        width: 49
+        width: 69
         height: 74
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -130,7 +130,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 85961b10ea8aa4fb8aa5d8aa2cc22cb1
+      spriteID: ae4ccac2b3aa24b41adfa5b5704f01ec
       internalID: -3513915382352427800
       vertices: []
       indices: 
@@ -140,10 +140,10 @@ TextureImporter:
       name: piggy bank_1
       rect:
         serializedVersion: 2
-        x: 973
-        y: 177
-        width: 195
-        height: 155
+        x: 943
+        y: 152
+        width: 255
+        height: 208
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -152,8 +152,30 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: cd5b89c2591404b0b86b62428b257b0a
+      spriteID: 4db66db40ca7b3644affe6f7fc4e76af
       internalID: -1077052441
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: piggy bank_2
+      rect:
+        serializedVersion: 2
+        x: 1028
+        y: 153
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: c849d6d243e517c45b1567e1a0d3d040
+      internalID: -2039909357
       vertices: []
       indices: 
       edges: []
@@ -178,6 +200,7 @@ TextureImporter:
     nameFileIdTable:
       piggy bank_0: -3513915382352427800
       piggy bank_1: -1077052441
+      piggy bank_2: -2039909357
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

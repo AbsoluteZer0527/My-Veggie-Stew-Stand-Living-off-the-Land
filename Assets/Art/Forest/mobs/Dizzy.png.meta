@@ -118,10 +118,10 @@ TextureImporter:
       name: Dizzy_0
       rect:
         serializedVersion: 2
-        x: 698
-        y: 685
-        width: 269
-        height: 140
+        x: 687
+        y: 680
+        width: 281
+        height: 148
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,7 +130,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7802c490bad7746f294ae37eb7892f4e
+      spriteID: ad6a77113748d1e4194db4963a1a3e30
       internalID: 3558255275726140298
       vertices: []
       indices: 
@@ -140,9 +140,9 @@ TextureImporter:
       name: Dizzy_1
       rect:
         serializedVersion: 2
-        x: 694
+        x: 692
         y: 483
-        width: 285
+        width: 288
         height: 121
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -152,7 +152,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 04f7f5caf7c32411eb5030cf985c3add
+      spriteID: 8502bc1c31c4e0d4aa291bf5459762a4
       internalID: -1445592925
       vertices: []
       indices: 
