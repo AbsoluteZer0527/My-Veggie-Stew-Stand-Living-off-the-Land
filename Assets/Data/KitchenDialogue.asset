@@ -112,6 +112,67 @@ MonoBehaviour:
     - text: Hellooooo It's me again!!!
       playerSpeaks: 0
       afterLine: 0
+  - npcId: 99
+    lines:
+    - text: ...
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Hey- the day haven't ended yet!
+      playerSpeaks: 1
+      afterLine: 0
+  - npcId: 3
+    lines:
+    - text: The taste of freedom...
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 4
+    lines:
+    - text: Howdy...
+      playerSpeaks: 0
+      afterLine: 0
+    - text: You better finish what you left off last time.
+      playerSpeaks: 1
+      afterLine: 0
+    - text: Oh! For sure!
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 4
+    lines:
+    - text: Howdy pardner can you finish your story today?
+      playerSpeaks: 1
+      afterLine: 0
+    - text: Right right, hand me the stew first!
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 1
+    lines:
+    - text: Hello! Sorry being a bit busy lately...
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 2
+    lines:
+    - text: No point for the greet.
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 1
+    lines:
+    - text: Hiiiiii! A stew as always...
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 1
+    lines:
+    - text: ...was it you?
+      playerSpeaks: 0
+      afterLine: 0
+    - text: ...
+      playerSpeaks: 1
+      afterLine: 0
+    - text: ...You can keep running your "business".
+      playerSpeaks: 0
+      afterLine: 0
+    - text: ' I won''t come and bother anymore.'
+      playerSpeaks: 0
+      afterLine: 0
   wrongOrderLines:
   - Hey, I don't think this is what I ordered. Could you please remake it?
   - I'm sorry, but this seems wrong...
@@ -266,8 +327,199 @@ MonoBehaviour:
     - text: You better come back to finish your story...
       playerSpeaks: 1
       afterLine: 0
-    - text: (There are no further stories in this update, 11/12/26. If you are interested in more content, please comment or show your support <3)
+  - npcId: 99
+    lines:
+    - text: ...
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Great.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: (Oh god that really scared me...)
       playerSpeaks: 1
+      afterLine: 0
+  - npcId: 3
+    lines:
+    - text: Just fly.
+      playerSpeaks: 1
+      afterLine: 0
+    - text: What...I mean I have to...
+      playerSpeaks: 0
+      afterLine: 0
+    - text: The sky you truly missed is always there.
+      playerSpeaks: 1
+      afterLine: 0
+    - text: I...
+      playerSpeaks: 0
+      afterLine: 0
+    - text: ...
+      playerSpeaks: 0
+      afterLine: 0
+    - text: You are right.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: 'It''s great to meet you...Time to say goodbye.  '
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Maybe I will see you again in the sky.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: ...Hopefully not in the forest.
+      playerSpeaks: 1
+      afterLine: 0
+  - npcId: 4
+    lines:
+    - text: Oh delicious...So where did we left off again...?
+      playerSpeaks: 0
+      afterLine: 0
+    - text: How you became vegeterian? Prophecy something something. Your dream.
+      playerSpeaks: 1
+      afterLine: 0
+    - text: 'Oh right! It was a prophecy of the worst possible nightmare...and then it came true, the fact that your fate is determined by the curse, I would rather left my conciousness to the unknown... '
+      playerSpeaks: 0
+      afterLine: 0
+    - text: So what happened??
+      playerSpeaks: 1
+      afterLine: 0
+    - text: 'It was life-theatening to my dearest clotest one in the world: Darla. My best companion and partner...Who almost lost her life in that...'
+      playerSpeaks: 0
+      afterLine: 0
+    - text: 'Oh no, I''m sorry to hear that. That''s really romantic. '
+      playerSpeaks: 1
+      afterLine: 0
+    - text: Sorry I'm in a rush again. I'll tell you the second half next time.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Hyah! Come on Darla let's go!
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Oh Darla is the horse??
+      playerSpeaks: 1
+      afterLine: 0
+    - text: See ya later friend!
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 4
+    lines:
+    - text: 'So what happened to your horse? '
+      playerSpeaks: 1
+      afterLine: 0
+    - text: Be respectful. Her name is Darla.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: I'm sorry. What happened to Darla?
+      playerSpeaks: 1
+      afterLine: 0
+    - text: After that day, she was extremely sick. She spent more time laying down in the barn, and not responding to my call at all....Sorry, just think about that scene again makes my heart fracture into pieces...
+      playerSpeaks: 0
+      afterLine: 0
+    - text: I mean she's alright now!
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Right. So I cast the spell of Healer's Sight, trying to find the source of her sickness., I was finally able to insight the truth and it was devestating...
+      playerSpeaks: 0
+      afterLine: 0
+    - text: 'She ate my leftover steak dish! It was from last night of course she could feel uncomfortable! '
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Yeah she might be food poisoned a little...
+      playerSpeaks: 1
+      afterLine: 0
+    - text: 'I ain''t gonna never let that happen again! It''s too devastating to watch my beloved ones suffer. So I changed my diet to match with hers. '
+      playerSpeaks: 0
+      afterLine: 0
+    - text: So that's why you are vegeterian now?
+      playerSpeaks: 1
+      afterLine: 0
+    - text: Yes. To protect the beloved ones is the greatest romance known to a real man! We now eat the same brand of hay, and we both love your stew place.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: ...I see. Thank you for your story. I hope to see you and Darla again.
+      playerSpeaks: 1
+      afterLine: 0
+    - text: 'Thanks, my friend.  '
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Hyah!!! Let's go Darla!
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 2
+    lines:
+    - text: Are you scared of me?
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Well...a bit.
+      playerSpeaks: 1
+      afterLine: 0
+    - text: 'There is no point to be scared. I''m just a flower.  '
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Vulnerable, fractual, just like like those veggies you threw into the pot.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: I'm sorry...Those veggies are FDA Approved.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: 'Why are you apologizing? '
+      playerSpeaks: 0
+      afterLine: 0
+    - text: ...
+      playerSpeaks: 1
+      afterLine: 0
+    - text: All of us are essentially the same, thus there is no point in our exisience in the first place.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: 'The stew warms up my stomach. It''s such a nice feeling. '
+      playerSpeaks: 0
+      afterLine: 0
+    - text: So that's enough.
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 1
+    lines:
+    - text: So busy recently...But you and your stew place always brighten my day!!!
+      playerSpeaks: 0
+      afterLine: 0
+    - text: What happened?
+      playerSpeaks: 1
+      afterLine: 0
+    - text: Currently there is a lot of things happening in the forest. We suspect new illegal hunters are coming into the forest...
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Oh no...
+      playerSpeaks: 1
+      afterLine: 0
+    - text: Anyway...I hope it will be resolved soon!
+      playerSpeaks: 0
+      afterLine: 0
+    - text: ...
+      playerSpeaks: 1
+      afterLine: 0
+    - text: See you later!!
+      playerSpeaks: 0
+      afterLine: 0
+  - npcId: 1
+    lines:
+    - text: ...Is it still the issue with the forest?
+      playerSpeaks: 1
+      afterLine: 0
+    - text: 'Yeah...We suspect the hunter is actually around here. '
+      playerSpeaks: 0
+      afterLine: 0
+    - text: Oh no...
+      playerSpeaks: 1
+      afterLine: 0
+    - text: 'Um, maybe the hunter wanders around to the other areas too. '
+      playerSpeaks: 1
+      afterLine: 0
+    - text: It's ok! I hope we are able to resolve it quickly, and please stay safe and be careful here!!!
+      playerSpeaks: 0
+      afterLine: 0
+    - text: ...Be careful too.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: 'Thank you. I''m looking forward to see you again as always! '
+      playerSpeaks: 0
       afterLine: 0
   betweenCustomers:
   - afterCustomer: 1
@@ -299,6 +551,26 @@ MonoBehaviour:
     - text: Animal hunting...?
       afterLine: 2
     - text: (Q to open or close the letter.)
+      afterLine: 0
+  - afterCustomer: 1
+    playerLines:
+    - text: ...I need to be careful these days.
+      afterLine: 0
+    - text: Ugh...But I can't go back anymore...
+      afterLine: 0
+    - text: 'I hope she doesn''t come close to this area... '
+      afterLine: 0
+  - afterCustomer: 1
+    playerLines:
+    - text: What can I do...I'm already too deep into this...
+      afterLine: 0
+  - afterCustomer: 1
+    playerLines:
+    - text: Should I...
+      afterLine: 0
+    - text: Go follow her.
+      afterLine: 0
+    - text: Stay for the business.
       afterLine: 0
   forestUnlockLines:
   - text: I have nothing to do except wait...
