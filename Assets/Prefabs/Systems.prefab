@@ -2870,13 +2870,6 @@ MonoBehaviour:
   cardStagger: 0.12
   offersPerNight: 3
   items:
-  - upgrade: 0
-    displayName: Map
-    description: A map of the forest. Press M to enlarge.
-    icon: {fileID: -298117991, guid: 864ca3bcd017ef44a84a7160e29792ec, type: 3}
-    placeholderColor: {r: 0.85, g: 0.75, b: 0.5, a: 1}
-    basePrice: 50
-    priceIncrease: 0
   - upgrade: 1
     displayName: Extra Heart
     description: +1 heart in the forest.

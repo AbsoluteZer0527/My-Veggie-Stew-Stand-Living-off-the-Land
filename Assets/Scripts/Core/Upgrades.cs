@@ -4,7 +4,7 @@ using UnityEngine;
 // this class turns levels into gameplay numbers, like Difficulty does for the day number.
 public enum UpgradeId
 {
-    Minimap,
+    Minimap, // Retired shop item: the map is always available. Keep this slot to preserve serialized IDs.
     ExtraHeart,
     Reload,
     Lime,
@@ -26,7 +26,7 @@ public static class Upgrades
 
     public static int MaxLevel(UpgradeId id) => id switch
     {
-        UpgradeId.Minimap    => 1,
+        UpgradeId.Minimap    => 0,
         UpgradeId.ExtraHeart => Mathf.Max(0, MaxTotalHearts - (GameManager.I ? GameManager.I.startingHearts : 2)),
         UpgradeId.Reload     => 3,
         UpgradeId.Lime       => 8,   // +25% each, up to +200% (3x the serving window)
@@ -44,7 +44,7 @@ public static class Upgrades
         (id is not (UpgradeId.SprintSpeed or UpgradeId.Stamina) || Has(UpgradeId.Sprint));
 
     // Always offered until bought, before any random picks.
-    public static bool IsGuaranteed(UpgradeId id) => id is UpgradeId.Minimap or UpgradeId.Sprint;
+    public static bool IsGuaranteed(UpgradeId id) => id == UpgradeId.Sprint;
 
     // ---------- Effects ----------
     // Reload: base cooldown (HitscanGun Fire Cooldown, 1.5s) loses 1/6 of itself per buy:

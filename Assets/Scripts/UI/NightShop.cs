@@ -50,8 +50,6 @@ public sealed class NightShop : MonoBehaviour
 
     static Item[] DefaultItems() => new Item[]
     {
-        new() { upgrade = UpgradeId.Minimap,    displayName = "Map",          description = "A map of the forest. Press M to enlarge.",
-                placeholderColor = new Color(0.85f, 0.75f, 0.5f), basePrice = 50 },
         new() { upgrade = UpgradeId.ExtraHeart, displayName = "Extra Heart",  description = "+1 heart in the forest.",
                 placeholderColor = new Color(0.9f, 0.25f, 0.3f),  basePrice = 75, priceIncrease = 25 },
         new() { upgrade = UpgradeId.Reload,     displayName = "Quick Reload", description = "Reload faster.",
@@ -187,7 +185,7 @@ public sealed class NightShop : MonoBehaviour
             if (item != null && Upgrades.CanOffer(item.upgrade) && !pool.Exists(p => p.upgrade == item.upgrade))
                 pool.Add(item);
 
-        // Guaranteed items (e.g. the map) every night until bought, then random picks for the rest.
+        // Running Boots every night until bought, then random picks for the rest.
         foreach (var item in pool.FindAll(p => Upgrades.IsGuaranteed(p.upgrade)))
             if (offers.Count < offersPerNight) offers.Add(item);
         pool.RemoveAll(offers.Contains);
