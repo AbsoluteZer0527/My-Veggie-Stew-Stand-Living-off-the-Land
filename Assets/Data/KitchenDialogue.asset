@@ -319,7 +319,7 @@ MonoBehaviour:
       playerSpeaks: 0
       afterLine: 0
     - text: From the abyss of darkness, when my subconscious unfurled into a vivid oneiric vision.
-      playerSpeaks: 1
+      playerSpeaks: 0
       afterLine: 0
     - text: ...So you mean you had a dream one night?
       playerSpeaks: 1
@@ -350,9 +350,9 @@ MonoBehaviour:
   - npcId: 3
     lines:
     - text: The sky...freedom...
-      playerSpeaks: 1
-      afterLine: 4
-    - text: Just fly.
+      playerSpeaks: 0
+      afterLine: 0
+    - text: I mean, can't you just go fly?
       playerSpeaks: 1
       afterLine: 0
     - text: What... I mean, I have to...
@@ -376,7 +376,7 @@ MonoBehaviour:
     - text: Maybe I will see you again in the sky.
       playerSpeaks: 0
       afterLine: 0
-    - text: (...Hopefully not in the forest.)
+    - text: (Maybe I miss my sky too...)
       playerSpeaks: 1
       afterLine: 4
   - npcId: 4
@@ -571,6 +571,8 @@ MonoBehaviour:
       afterLine: 5
   betweenCustomers:
   - afterCustomer: 1
+    afterNpcId: 0
+    afterNpcVisit: 1
     playerLines:
     - text: ...
       afterLine: 0
@@ -583,6 +585,8 @@ MonoBehaviour:
     - text: How can I actually get a big bag of money...?
       afterLine: 0
   - afterCustomer: 2
+    afterNpcId: 0
+    afterNpcVisit: 1
     playerLines:
     - text: ...
       afterLine: 0
@@ -600,7 +604,9 @@ MonoBehaviour:
       afterLine: 2
     - text: (Q to open or close the letter.)
       afterLine: 0
-  - afterCustomer: 42
+  - afterCustomer: 0
+    afterNpcId: 1
+    afterNpcVisit: 4
     playerLines:
     - text: ...I need to be careful these days.
       afterLine: 0
@@ -608,11 +614,15 @@ MonoBehaviour:
       afterLine: 0
     - text: I hope she doesn't come close to this area...
       afterLine: 0
-  - afterCustomer: 55
+  - afterCustomer: 0
+    afterNpcId: 1
+    afterNpcVisit: 5
     playerLines:
     - text: What can I do... I'm already too deep into this...
       afterLine: 0
   - afterCustomer: 0
+    afterNpcId: 0
+    afterNpcVisit: 1
     playerLines:
     - text: No...
       afterLine: 0
@@ -623,10 +633,10 @@ MonoBehaviour:
     - text: Stay for the business.
       afterLine: 0
   endingLines:
-  - text: '. . .'
+  - text: . . .
     playerSpeaks: 0
     afterLine: 0
-  - text: '. . .'
+  - text: . . .
     playerSpeaks: 1
     afterLine: 0
   - text: I...
@@ -644,25 +654,25 @@ MonoBehaviour:
   - text: You looked very different.
     playerSpeaks: 1
     afterLine: 0
-  - text: 'Yeah, I''m in charge of protecting the forest.'
+  - text: Yeah, I'm in charge of protecting the forest.
     playerSpeaks: 0
     afterLine: 0
-  - text: 'That''s my actual form.'
+  - text: That's my actual form.
     playerSpeaks: 0
     afterLine: 0
-  - text: '. . . I was the one hunting illegally this whole time.'
+  - text: . . . I was the one hunting illegally this whole time.
     playerSpeaks: 1
     afterLine: 0
   - text: I'm really sorry about it.
     playerSpeaks: 1
     afterLine: 0
-  - text: 'I''m not the person you said I was...'
+  - text: I'm not the person you said I was...
     playerSpeaks: 1
     afterLine: 0
-  - text: 'I have to do it for a living.'
+  - text: I have to do it for a living.
     playerSpeaks: 1
     afterLine: 0
-  - text: '. . .'
+  - text: . . .
     playerSpeaks: 0
     afterLine: 0
   - text: I didn't know everything you were going through behind the scenes.
@@ -683,7 +693,7 @@ MonoBehaviour:
   - text: . . . What?
     playerSpeaks: 1
     afterLine: 0
-  - text: 'You''d protect the forest and help the visitors instead.'
+  - text: You'd protect the forest and help the visitors instead.
     playerSpeaks: 0
     afterLine: 0
   - text: It's a fairly chill job if you don't mind staying in the forest... like what you are currently doing.

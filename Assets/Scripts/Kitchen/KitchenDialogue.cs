@@ -113,10 +113,36 @@ public sealed class KitchenDialogue : MonoBehaviour
     public void BeginFarewell() =>
         GM.BeginCustomerDialogue(CustomerPhase.Farewell, PickConversation(dialogueFile.customerEndings));
 
+    public int GoatFarewellVisit => Array.FindIndex(
+        dialogueFile.customerEndings.Where(c => c?.npcId == 1).ToArray(),
+        c => c.lines != null && c.lines.Any(line => line?.afterLine == AfterDialogueLine.ScheduleGoat)) + 1;
+
+    // Debug skipping must visit the same dialogue phases as serving normally, including their events.
+    public void SkipVisitForPlaytest()
+    {
+        GM.SkipCustomerForPlaytest();
+        if (GM.Phase == CustomerPhase.AtCounter)
+        {
+            GM.MarkCustomerServed();
+            GM.CurrentOrder.Clear();
+            BeginFarewell();
+            GM.SkipCustomerForPlaytest();
+        }
+        // Let the normal departure animation complete the bird's visit.
+        if (GM.BirdDeparturePending) return;
+        if (GM.Phase == CustomerPhase.Farewell)
+        {
+            GM.CustomerDeparts();
+            BeginPersonalDialogue();
+            GM.SkipCustomerForPlaytest();
+        }
+    }
+
     public void BeginPersonalDialogue()
     {
-        var personalLines = dialogueFile.betweenCustomers.Where(entry => entry != null && entry.afterCustomer > 0 &&
-            entry.afterCustomer == GM.CustomersArrived && entry.playerLines != null)
+        var personalLines = dialogueFile.betweenCustomers.Where(entry => !GM.CurrentCustomerIsAfterGame &&
+            !GM.CurrentCustomerIsConfrontation && entry != null && entry.playerLines != null &&
+            entry.MatchesVisit(GM.CustomersArrived, GM.CurrentNpcId, GM.CurrentNpcVisit))
             .SelectMany(entry => entry.playerLines)
             .Where(line => line != null)
             .Select(line => new DialogueLine { text = line.text, playerSpeaks = true, afterLine = line.afterLine });

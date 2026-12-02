@@ -25,8 +25,8 @@ public class KitchenController : MonoBehaviour
     [Min(0f)] public float ingredientPriceMultiplier = 0.5f;
     [Tooltip("Minimum tip per ingredient. The soup's random tip ranges from Min x ingredient count to Max x ingredient count, inclusive.")]
     [Min(0)] public int minTipPerIngredient = 0;
-    [Tooltip("Maximum tip per ingredient. At 2, a four-ingredient soup can receive up to 8 tip coins. Rolled once when served correctly.")]
-    [Min(0)] public int maxTipPerIngredient = 2;
+    [Tooltip("Maximum tip per ingredient. At 1, a four-ingredient soup can receive up to 4 tip coins. Rolled once when served correctly.")]
+    [Min(0)] public int maxTipPerIngredient = 1;
 
     // The first customers of the game always order these (one of each), matched by IngredientData display name.
     static readonly string[][] TutorialOrders =
@@ -219,12 +219,9 @@ public class KitchenController : MonoBehaviour
             customerEntering = false;
             customerWalk = null;
             dialogue.Hide();
-            GM.SkipCustomerForPlaytest();
-            GM.MarkCustomerServed(); // debug skip simulates a completed customer
-            GM.CustomerDeparts();
+            dialogue.SkipVisitForPlaytest();
             pigeonDelivery.CloseLetterForPlaytest();
-            if (GM.BirdDeparturePending) ResumeConversation();
-            else NewCustomer();
+            ResumeConversation();
         }
         bool wasEnabled = GUI.enabled;
         GUI.enabled = wasEnabled && CanServe && GM.CurrentOrder.Count > 0;
@@ -232,18 +229,23 @@ public class KitchenController : MonoBehaviour
             GM.SkipCookingForPlaytest();
         GUI.enabled = wasEnabled;
         if (GUI.Button(new Rect(Screen.width - 228f, 110f, 220f, 30f), "NPC1 -> Goat (playtest)")) JumpToGoatFarewell();
+        if (GUI.Button(new Rect(Screen.width - 228f, 144f, 220f, 30f), "Grant stamina (playtest)"))
+            GM.GrantStaminaForPlaytest();
     }
 
     void JumpToGoatFarewell()
     {
         var npc = keyNpcs.FirstOrDefault(k => k != null && k.npcId == 1);
-        if (npc == null) return;
+        int farewellVisit = dialogue.GoatFarewellVisit;
+        var targetVisit = keyVisits.Where(v => v?.npcId == 1).OrderBy(v => v.visitNumber)
+            .Skip(Mathf.Max(0, farewellVisit - 1)).FirstOrDefault();
+        if (npc == null || farewellVisit <= 0 || targetVisit == null) return;
         if (customerWalk != null) StopCoroutine(customerWalk);
         customerEntering = false;
         customerWalk = null;
         dialogue.Hide();
         pigeonDelivery.CloseLetterForPlaytest();
-        GM.PrepareGoatFarewellForPlaytest(keyVisits);
+        GM.PrepareGoatFarewellForPlaytest(keyVisits, targetVisit.visitNumber);
         GM.CustomerArrives(1, npc.sprite);
         GM.MarkCustomerServed();
         customer.position = customerStop;
@@ -256,6 +258,17 @@ public class KitchenController : MonoBehaviour
 
     void NewCustomer()
     {
+        if (GM.TryResumeStoryCustomer())
+        {
+            if (GM.Phase == CustomerPhase.BetweenCustomers) ResumeConversation();
+            else
+            {
+                customer.gameObject.SetActive(true);
+                if (customerRenderer) customerRenderer.sprite = GM.CurrentNpcSprite;
+                customerWalk = StartCoroutine(MoveCustomer(true));
+            }
+            return;
+        }
         if (GM.GoatStory.BeginConfrontation())
         {
             var returningNpc = keyNpcs.First(k => k != null && k.npcId == 1);
@@ -425,8 +438,9 @@ public class KitchenController : MonoBehaviour
 
     IEnumerator DepartCustomer()
     {
-        yield return MoveCustomer(false, resume: false);
+        // The visit is complete before the walk, even if nightfall interrupts the animation.
         GM.CustomerDeparts();
+        yield return MoveCustomer(false, resume: false);
         ResumeConversation();
     }
 

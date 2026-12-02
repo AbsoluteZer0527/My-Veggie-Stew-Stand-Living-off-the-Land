@@ -1426,6 +1426,7 @@ MonoBehaviour:
   dayLength: 300
   rentPerDay: 80
   rentIncreasePerLevel: 20
+  lateRentIncreasePerLevel: 30
   startDay: 1
   tutorialClockCaps:
   - 0.25
@@ -2185,7 +2186,7 @@ RectTransform:
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
   m_AnchoredPosition: {x: 724.9, y: -288}
-  m_SizeDelta: {x: 413.16, y: 65.0357}
+  m_SizeDelta: {x: 413.16, y: 118.936}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &2946564784674573755
 CanvasRenderer:
@@ -2244,10 +2245,10 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 62.4
-  m_fontSizeBase: 39
+  m_fontSize: 44.5
+  m_fontSizeBase: 44.5
   m_fontWeight: 400
-  m_enableAutoSizing: 1
+  m_enableAutoSizing: 0
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 1
@@ -2875,64 +2876,64 @@ MonoBehaviour:
     description: +1 heart in the forest.
     icon: {fileID: -294395075, guid: 864ca3bcd017ef44a84a7160e29792ec, type: 3}
     placeholderColor: {r: 0.9, g: 0.25, b: 0.3, a: 1}
-    basePrice: 75
-    priceIncrease: 25
+    basePrice: 225
+    priceIncrease: 75
   - upgrade: 2
     displayName: Quick Reload
     description: Reload faster.
     icon: {fileID: -6126204686784838059, guid: f62c01308b272464d8e5692654b09897, type: 3}
     placeholderColor: {r: 0.55, g: 0.55, b: 0.6, a: 1}
-    basePrice: 50
-    priceIncrease: 25
+    basePrice: 150
+    priceIncrease: 75
   - upgrade: 3
     displayName: Lime
     description: Ready stew lasts 25% longer before burning.
     icon: {fileID: 334980357, guid: 864ca3bcd017ef44a84a7160e29792ec, type: 3}
     placeholderColor: {r: 0.55, g: 0.85, b: 0.3, a: 1}
-    basePrice: 30
-    priceIncrease: 10
+    basePrice: 90
+    priceIncrease: 30
   - upgrade: 4
     displayName: Spices
     description: Stew sells for 20% more.
     icon: {fileID: 1226230232, guid: 864ca3bcd017ef44a84a7160e29792ec, type: 3}
     placeholderColor: {r: 0.85, g: 0.45, b: 0.15, a: 1}
-    basePrice: 60
-    priceIncrease: 30
+    basePrice: 180
+    priceIncrease: 90
   - upgrade: 5
     displayName: Coals
     description: Stew cooks 10% faster.
     icon: {fileID: -154957972, guid: 864ca3bcd017ef44a84a7160e29792ec, type: 3}
     placeholderColor: {r: 0.25, g: 0.2, b: 0.2, a: 1}
-    basePrice: 40
-    priceIncrease: 20
+    basePrice: 120
+    priceIncrease: 60
   - upgrade: 6
     displayName: Running Boots
     description: Hold Shift to sprint.
     icon: {fileID: -31599861, guid: 864ca3bcd017ef44a84a7160e29792ec, type: 3}
     placeholderColor: {r: 0.55, g: 0.35, b: 0.2, a: 1}
-    basePrice: 60
+    basePrice: 180
     priceIncrease: 0
   - upgrade: 7
     displayName: Swift Laces
     description: Sprint 10% faster.
     icon: {fileID: -563945781, guid: 864ca3bcd017ef44a84a7160e29792ec, type: 3}
     placeholderColor: {r: 0.95, g: 0.85, b: 0.3, a: 1}
-    basePrice: 40
-    priceIncrease: 15
+    basePrice: 120
+    priceIncrease: 45
   - upgrade: 8
     displayName: Second Wind
     description: Sprint 25% longer.
     icon: {fileID: -1926145192, guid: 864ca3bcd017ef44a84a7160e29792ec, type: 3}
     placeholderColor: {r: 0.35, g: 0.75, b: 0.9, a: 1}
-    basePrice: 40
-    priceIncrease: 15
+    basePrice: 120
+    priceIncrease: 45
   - upgrade: 9
     displayName: Higher Bounties
     description: +15% chance each species pays double today.
     icon: {fileID: 1291617779, guid: 864ca3bcd017ef44a84a7160e29792ec, type: 3}
     placeholderColor: {r: 1, g: 0.83, b: 0.3, a: 1}
-    basePrice: 70
-    priceIncrease: 30
+    basePrice: 210
+    priceIncrease: 90
 --- !u!1 &4723506981801810665
 GameObject:
   m_ObjectHideFlags: 0

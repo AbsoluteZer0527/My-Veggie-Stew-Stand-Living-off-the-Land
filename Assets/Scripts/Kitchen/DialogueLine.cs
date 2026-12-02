@@ -43,9 +43,17 @@ public class CustomerConversation
 [System.Serializable]
 public class BetweenCustomerDialogue
 {
-    [Tooltip("Play after this numbered customer leaves. 0 disables automatic playback; reserved for story events.")]
+    [Tooltip("Play after this numbered customer leaves when After NPC ID is 0. 0 disables numbered playback.")]
     [Min(0)] public int afterCustomer = 1;
+    [Tooltip("Optional key NPC ID. When positive, follow this character's visit instead of the numbered customer schedule.")]
+    [Min(0)] public int afterNpcId;
+    [Tooltip("Which visit by that NPC triggers these lines (1 = first visit). Used only when After NPC ID is positive.")]
+    [Min(1)] public int afterNpcVisit = 1;
     public PersonalDialogueLine[] playerLines;
+
+    public bool MatchesVisit(int customerNumber, int npcId, int npcVisit) => afterNpcId > 0
+        ? npcId == afterNpcId && afterNpcVisit > 0 && npcVisit == afterNpcVisit
+        : afterCustomer > 0 && customerNumber == afterCustomer;
 }
 
 [System.Serializable]

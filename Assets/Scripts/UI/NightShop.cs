@@ -19,7 +19,7 @@ public sealed class NightShop : MonoBehaviour
         [Tooltip("Leave empty for a colored placeholder square.")]
         public Sprite icon;
         public Color placeholderColor = Color.white;
-        [Min(0), Tooltip("Price of the first purchase.")] public int basePrice = 50;
+        [Min(0), Tooltip("Price of the first purchase.")] public int basePrice = 150;
         [Min(0), Tooltip("Added to the price for every level already owned.")] public int priceIncrease = 0;
 
         public int PriceAt(int level) => basePrice + priceIncrease * level;
@@ -51,23 +51,23 @@ public sealed class NightShop : MonoBehaviour
     static Item[] DefaultItems() => new Item[]
     {
         new() { upgrade = UpgradeId.ExtraHeart, displayName = "Extra Heart",  description = "+1 heart in the forest.",
-                placeholderColor = new Color(0.9f, 0.25f, 0.3f),  basePrice = 75, priceIncrease = 25 },
+                placeholderColor = new Color(0.9f, 0.25f, 0.3f),  basePrice = 225, priceIncrease = 75 },
         new() { upgrade = UpgradeId.Reload,     displayName = "Quick Reload", description = "Reload faster.",
-                placeholderColor = new Color(0.55f, 0.55f, 0.6f), basePrice = 50, priceIncrease = 25 },
+                placeholderColor = new Color(0.55f, 0.55f, 0.6f), basePrice = 150, priceIncrease = 75 },
         new() { upgrade = UpgradeId.Lime,       displayName = "Lime",         description = "Ready stew lasts 25% longer before burning.",
-                placeholderColor = new Color(0.55f, 0.85f, 0.3f), basePrice = 30, priceIncrease = 10 },
+                placeholderColor = new Color(0.55f, 0.85f, 0.3f), basePrice = 90, priceIncrease = 30 },
         new() { upgrade = UpgradeId.Spices,     displayName = "Spices",       description = "Stew sells for 20% more.",
-                placeholderColor = new Color(0.85f, 0.45f, 0.15f), basePrice = 60, priceIncrease = 30 },
+                placeholderColor = new Color(0.85f, 0.45f, 0.15f), basePrice = 180, priceIncrease = 90 },
         new() { upgrade = UpgradeId.Coals,      displayName = "Coals",        description = "Stew cooks 10% faster.",
-                placeholderColor = new Color(0.25f, 0.2f, 0.2f),  basePrice = 40, priceIncrease = 20 },
+                placeholderColor = new Color(0.25f, 0.2f, 0.2f),  basePrice = 120, priceIncrease = 60 },
         new() { upgrade = UpgradeId.Sprint,     displayName = "Running Boots", description = "Hold Shift to sprint.",
-                placeholderColor = new Color(0.55f, 0.35f, 0.2f), basePrice = 60 },
+                placeholderColor = new Color(0.55f, 0.35f, 0.2f), basePrice = 180 },
         new() { upgrade = UpgradeId.SprintSpeed, displayName = "Swift Laces", description = "Sprint 10% faster.",
-                placeholderColor = new Color(0.95f, 0.85f, 0.3f), basePrice = 40, priceIncrease = 15 },
+                placeholderColor = new Color(0.95f, 0.85f, 0.3f), basePrice = 120, priceIncrease = 45 },
         new() { upgrade = UpgradeId.Stamina,    displayName = "Second Wind",  description = "Sprint 25% longer.",
-                placeholderColor = new Color(0.35f, 0.75f, 0.9f), basePrice = 40, priceIncrease = 15 },
+                placeholderColor = new Color(0.35f, 0.75f, 0.9f), basePrice = 120, priceIncrease = 45 },
         new() { upgrade = UpgradeId.Bounties,   displayName = "Higher Bounties", description = "+15% chance each species pays double today.",
-                placeholderColor = new Color(1f, 0.83f, 0.3f),   basePrice = 70, priceIncrease = 30 },
+                placeholderColor = new Color(1f, 0.83f, 0.3f),   basePrice = 210, priceIncrease = 90 },
     };
 
     readonly List<ShopCard> cards = new();

@@ -21,6 +21,8 @@ public class GameManager : MonoBehaviour
     [Min(0)] public int rentPerDay = 80;
     [Tooltip("Added to rent each difficulty level, up to day 10.")]
     [Min(0)] public int rentIncreasePerLevel = 20;
+    [Tooltip("Extra rent per difficulty level after day 5, up to day 10.")]
+    [Min(0)] public int lateRentIncreasePerLevel = 30;
     [Min(1), Tooltip("Playtest: start the game on this day (difficulty and rent follow it). Keep at 1 for release.")]
     public int startDay = 1;
     public float TimeLeft { get; private set; }
@@ -31,7 +33,8 @@ public class GameManager : MonoBehaviour
     public bool AuditInProgress => Night == NightPhase.Audit;
     public bool AuditorPresent { get; private set; }
     public int Day { get; private set; } = 1;
-    public long RentDue => rentPerDay + (long)rentIncreasePerLevel * (Difficulty.Level - 1);
+    public long RentDue => rentPerDay + (long)rentIncreasePerLevel * (Difficulty.Level - 1) +
+        (long)lateRentIncreasePerLevel * Mathf.Max(0, Difficulty.Level - 5);
 
     [Header("Tutorial (the first customers of the game)")]
     [Tooltip("While customer 1, 2, ... is the latest arrival, the day clock stops at this fraction of the day. " +
@@ -85,10 +88,9 @@ public class GameManager : MonoBehaviour
     public bool CurrentCustomerIsConfrontation { get; private set; }
     public bool CurrentCustomerIsAfterGame { get; private set; }
     bool currentCustomerServed;
-    public bool StoryInputLocked => GoatStory.IsModal ||
-        (CurrentNpcId == 1 && CurrentNpcVisit >= 4 && Phase != CustomerPhase.AtCounter);
-    // The last visits must finish before night can discard the current customer. Cooking still advances.
-    bool ProtectStoryDialogue => GoatStory.IsModal || (CurrentNpcId == 1 && CurrentNpcVisit >= 4);
+    public bool StoryInputLocked => GoatStory.IsModal;
+    // Ordinary story visits can cross nightfall; only the final decision holds the clock.
+    bool ProtectStoryDialogue => GoatStory.IsModal;
     public bool ShowPlaytestButtons { get; private set; }
     bool debugButtonsInitialized;
     public Vector3 GoatPosition { get; private set; }
@@ -98,6 +100,47 @@ public class GameManager : MonoBehaviour
     public int GoatDeathDay { get; private set; } = -1;
     readonly Queue<DialogueLine> customerLines = new();
     public DialogueLine CurrentCustomerLine => customerLines.Count > 0 ? customerLines.Peek() : null;
+
+    sealed class InterruptedCustomer
+    {
+        public int npcId, visit;
+        public Sprite sprite;
+        public CustomerPhase phase;
+        public bool served;
+        public IngredientData[] order;
+        public DialogueLine[] lines;
+    }
+    InterruptedCustomer returningCustomer;
+
+    void RememberInterruptedCustomer()
+    {
+        if (CurrentNpcId <= 0 || CurrentCustomerIsAfterGame || CurrentCustomerIsConfrontation || AuditorPresent ||
+            (Phase == CustomerPhase.BetweenCustomers && customerLines.Count == 0)) return;
+        returningCustomer = new InterruptedCustomer
+        {
+            npcId = CurrentNpcId, visit = CurrentNpcVisit, sprite = CurrentNpcSprite,
+            phase = Phase, served = currentCustomerServed,
+            order = CurrentOrder.ToArray(), lines = customerLines.ToArray()
+        };
+    }
+
+    // Resume the same logical visit before any new arrival. Never charge for a served order twice.
+    public bool TryResumeStoryCustomer()
+    {
+        if (DayOver || returningCustomer == null) return false;
+        var saved = returningCustomer;
+        returningCustomer = null;
+        AuditorPresent = false;
+        CurrentNpcId = saved.npcId;
+        CurrentNpcVisit = saved.visit;
+        CurrentNpcSprite = saved.sprite;
+        currentCustomerServed = saved.served;
+        CurrentCustomerIsConfrontation = CurrentCustomerIsAfterGame = false;
+        CurrentOrder.Clear();
+        CurrentOrder.AddRange(saved.order);
+        BeginCustomerDialogue(saved.phase, saved.lines);
+        return true;
+    }
 
     public void CustomerArrives(int npcId, Sprite sprite, bool confrontation = false, bool afterGame = false)
     {
@@ -142,11 +185,12 @@ public class GameManager : MonoBehaviour
         debugButtonsInitialized = true;
     }
 
-    public void PrepareGoatFarewellForPlaytest(IEnumerable<KeyVisit> visits)
+    public void PrepareGoatFarewellForPlaytest(IEnumerable<KeyVisit> visits, int farewellVisitNumber)
     {
         DiscardSoup();
         CurrentOrder.Clear();
         customerLines.Clear();
+        returningCustomer = null;
         GoatStory = new GoatStoryProgress();
         HasGoatPosition = false;
         GoatDeathDay = -1;
@@ -154,11 +198,11 @@ public class GameManager : MonoBehaviour
         keyNpcVisits.Clear();
         foreach (var visit in visits)
         {
-            if (visit == null || visit.visitNumber >= 55 || visit.npcId <= 0) continue;
+            if (visit == null || visit.visitNumber >= farewellVisitNumber || visit.npcId <= 0) continue;
             keyNpcVisits.TryGetValue(visit.npcId, out int count);
             keyNpcVisits[visit.npcId] = count + 1;
         }
-        CustomersArrived = 54;
+        CustomersArrived = farewellVisitNumber - 1;
         ForestUnlocked = true;
         ForestDialoguePending = false;
         DeliveryStage = PigeonDeliveryStage.Complete;
@@ -295,6 +339,14 @@ public class GameManager : MonoBehaviour
     public StartingUpgrade[] playtestStartingUpgrades = System.Array.Empty<StartingUpgrade>();
     readonly int[] upgradeLevels = new int[System.Enum.GetValues(typeof(UpgradeId)).Length];
     public int UpgradeLevel(UpgradeId id) => upgradeLevels[(int)id];
+
+    public void GrantStaminaForPlaytest()
+    {
+        if (DayOver) return;
+        upgradeLevels[(int)UpgradeId.Sprint] = Upgrades.MaxLevel(UpgradeId.Sprint);
+        upgradeLevels[(int)UpgradeId.Stamina] = Upgrades.MaxLevel(UpgradeId.Stamina);
+        ShowMessage("Sprint + max stamina granted. Hold Shift in the forest.", 4f);
+    }
 
     // Night shop purchase. Paid from the piggy bank; doesn't count as today's income or as Total Earned.
     public bool BuyUpgrade(UpgradeId id, int price)
@@ -463,6 +515,7 @@ public class GameManager : MonoBehaviour
     // ---------- Money ----------
     public void SellSoup(int price)
     {
+        if (DayOver || price <= 0) return;
         AudioManager.Instance?.PlaySFX("money");
         CleanMoney += price;
         Savings += price;
@@ -473,6 +526,8 @@ public class GameManager : MonoBehaviour
 
     public void AddDirtyMoney(int amount)
     {
+        // Once the audit is decided, late projectile callbacks must not change its income totals.
+        if (DayOver || amount <= 0) return;
         if (amount > 0) AudioManager.Instance?.PlaySFX("money");
         DirtyMoney += amount;
         Savings += amount;
@@ -512,6 +567,7 @@ public class GameManager : MonoBehaviour
             OpeningBalance < 0 && Savings - RentDue < 0 ? LossReason.Evicted : LossReason.None;
         Night = NightPhase.Audit;
         TimeLeft = 0f;
+        RememberInterruptedCustomer();
         DiscardSoup();
         explosionEndsAt = 0f;
         CurrentOrder.Clear();
@@ -576,7 +632,7 @@ public class GameManager : MonoBehaviour
         DiscardSoup();
         explosionEndsAt = 0f;
 
-        // Fresh customer next morning (story progress like CustomersArrived and the pigeon is kept).
+        // NewCustomer resumes any interrupted story visit before advancing the schedule.
         CurrentOrder.Clear();
         customerLines.Clear();
         Phase = CustomerPhase.BetweenCustomers;

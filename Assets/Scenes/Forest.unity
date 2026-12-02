@@ -708,8 +708,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 70.00003, y: -40.000023}
-  m_SizeDelta: {x: -140, y: 80}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
 --- !u!114 &250163091
 MonoBehaviour:
@@ -725,17 +725,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
-  m_Type: 0
+  m_Sprite: {fileID: 1872956865249672718, guid: 08cb86e0f716a1f4e8423faa95e58661, type: 3}
+  m_Type: 3
   m_PreserveAspect: 0
   m_FillCenter: 1
-  m_FillMethod: 4
+  m_FillMethod: 1
   m_FillAmount: 1
   m_FillClockwise: 1
   m_FillOrigin: 0
@@ -2436,7 +2436,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1630011552}
-  - component: {fileID: 1630011554}
   - component: {fileID: 1630011553}
   m_Layer: 5
   m_Name: Stamina
@@ -2457,14 +2456,14 @@ RectTransform:
   m_LocalScale: {x: 1.5, y: 1.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2145504225}
   - {fileID: 1865110768}
+  - {fileID: 2145504225}
   m_Father: {fileID: 485884494}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -1259, y: 135}
-  m_SizeDelta: {x: 420, y: 60}
+  m_AnchoredPosition: {x: -125, y: 844}
+  m_SizeDelta: {x: 67.7374, y: 534.0533}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1630011553
 MonoBehaviour:
@@ -2481,35 +2480,8 @@ MonoBehaviour:
   player: {fileID: 1013081934}
   bar: {fileID: 1865110768}
   fill: {fileID: 250163091}
-  fillColor: {r: 0.45, g: 0.85, b: 0.35, a: 1}
-  exhaustedColor: {r: 0.9, g: 0.3, b: 0.25, a: 1}
-  arrowTemplate: {fileID: 0}
---- !u!114 &1630011554
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1630011551}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30649d3a9faa99c48a7b1166b86bf2a0, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.HorizontalLayoutGroup
-  m_Padding:
-    m_Left: 0
-    m_Right: 0
-    m_Top: 0
-    m_Bottom: 0
-  m_ChildAlignment: 0
-  m_Spacing: 10
-  m_ChildForceExpandWidth: 0
-  m_ChildForceExpandHeight: 0
-  m_ChildControlWidth: 0
-  m_ChildControlHeight: 0
-  m_ChildScaleWidth: 0
-  m_ChildScaleHeight: 0
-  m_ReverseArrangement: 0
+  fillColor: {r: 1, g: 1, b: 1, a: 1}
+  exhaustedColor: {r: 1, g: 1, b: 1, a: 0.35}
 --- !u!1 &1674795271
 GameObject:
   m_ObjectHideFlags: 0
@@ -2710,10 +2682,10 @@ RectTransform:
   - {fileID: 250163090}
   m_Father: {fileID: 1630011552}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 240, y: 20}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 11.558, y: -296.17}
+  m_SizeDelta: {x: 32.7012, y: 310.9398}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1865110769
 MonoBehaviour:
@@ -2729,13 +2701,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.11764706, g: 0.11764706, b: 0.11764706, a: 0.7058824}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: 1872956865249672718, guid: 08cb86e0f716a1f4e8423faa95e58661, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2848,24 +2820,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &2056371784
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2056371779}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: ebcf6b459a3a4f05aba343b727137367, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: Assembly-CSharp::ForestBirdFlyby
-  birdPrefab: {fileID: 11400001, guid: 7e107390f20d4b21af4dd85c367a845e, type: 3}
-  flightSeconds: 5
-  distance: 28
-  birdScale: 0.6
-  startViewport: {x: 0.92, y: 0.8}
-  endViewport: {x: -0.2, y: 1.05}
 --- !u!114 &2056371780
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2979,6 +2933,24 @@ MonoBehaviour:
   - {fileID: 1889791867, guid: 529162fb82d45f14eb1785ea479e86fd, type: 3}
   - {fileID: 1415107336, guid: 529162fb82d45f14eb1785ea479e86fd, type: 3}
   billboardWalls: 1
+--- !u!114 &2056371784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2056371779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ebcf6b459a3a4f05aba343b727137367, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ForestBirdFlyby
+  birdPrefab: {fileID: 11400001, guid: 7e107390f20d4b21af4dd85c367a845e, type: 3}
+  flightSeconds: 5
+  distance: 28
+  birdScale: 0.6
+  startViewport: {x: 0.92, y: 0.8}
+  endViewport: {x: -0.2, y: 1.05}
 --- !u!1 &2085275856
 GameObject:
   m_ObjectHideFlags: 0
@@ -3209,11 +3181,11 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 1630011552}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 50, y: 50}
-  m_Pivot: {x: 0, y: 0.5}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 40.935303, y: -492.85004}
+  m_SizeDelta: {x: 89.1094, y: 82.4154}
+  m_Pivot: {x: 0.6461873, y: 0.49999985}
 --- !u!114 &2145504226
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3227,14 +3199,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 0.54901963, g: 0.3529412, b: 0.2, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -1926145192, guid: 864ca3bcd017ef44a84a7160e29792ec, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

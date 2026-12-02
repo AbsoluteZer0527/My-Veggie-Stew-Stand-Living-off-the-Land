@@ -83,7 +83,8 @@ public sealed class Creature : MonoBehaviour
 
     public void TakeDamage(int dmg)
     {
-        if (hp <= 0 || dmg <= 0) return;
+        if (hp <= 0 || dmg <= 0 || PauseMenu.IsOpen || CurtainTransition.IsPlaying ||
+            (GameManager.I && GameManager.I.DayOver)) return;
         hp -= dmg;
         ai.OnDamaged(Mathf.Max(0, hp));
         if (hp <= 0) { Die(); return; }

@@ -21,7 +21,7 @@ public sealed class KitchenDialogueData : ScriptableObject
     [Header("Farewells and personal dialogue")]
     [Tooltip("Key NPC farewells follow visit order like greetings. Random customers pick a matching farewell at random. No match skips the farewell.")]
     public CustomerConversation[] customerEndings = Array.Empty<CustomerConversation>();
-    [Tooltip("Player lines to play at the empty counter after the numbered customer leaves.")]
+    [Tooltip("Player lines at the empty counter. Trigger by a numbered customer or by a particular key NPC's visit.")]
     public BetweenCustomerDialogue[] betweenCustomers = Array.Empty<BetweenCustomerDialogue>();
 
     [Header("Ending dialogue")]

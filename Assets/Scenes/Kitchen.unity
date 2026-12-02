@@ -4221,7 +4221,7 @@ MonoBehaviour:
   baseSoupPrice: 10
   ingredientPriceMultiplier: 0.5
   minTipPerIngredient: 0
-  maxTipPerIngredient: 2
+  maxTipPerIngredient: 1
   showPlaytestButtons: 0
   ingredientButtonPrefab: {fileID: 2355970609247980472, guid: 7ae55c278ab4f40c3820c20360066be7, type: 3}
   ingredientButtonParent: {fileID: 0}
@@ -4256,33 +4256,33 @@ MonoBehaviour:
     npcId: 1
   - visitNumber: 2
     npcId: 2
-  - visitNumber: 5
+  - visitNumber: 4
     npcId: 3
-  - visitNumber: 10
+  - visitNumber: 6
     npcId: 4
-  - visitNumber: 8
+  - visitNumber: 7
     npcId: 1
-  - visitNumber: 13
+  - visitNumber: 9
     npcId: 2
-  - visitNumber: 16
+  - visitNumber: 12
     npcId: 3
-  - visitNumber: 20
+  - visitNumber: 13
     npcId: 1
+  - visitNumber: 15
+    npcId: 4
+  - visitNumber: 17
+    npcId: 99
+  - visitNumber: 20
+    npcId: 3
+  - visitNumber: 21
+    npcId: 4
+  - visitNumber: 23
+    npcId: 1
+  - visitNumber: 25
+    npcId: 2
   - visitNumber: 27
     npcId: 4
-  - visitNumber: 31
-    npcId: 99
-  - visitNumber: 36
-    npcId: 3
-  - visitNumber: 38
-    npcId: 4
-  - visitNumber: 42
-    npcId: 1
-  - visitNumber: 48
-    npcId: 2
-  - visitNumber: 51
-    npcId: 4
-  - visitNumber: 55
+  - visitNumber: 32
     npcId: 1
   afterGameRandomNpcSprites:
   - {fileID: -6211908686649751819, guid: 6679a181c382a9b4b942081c3ceb8504, type: 3}
