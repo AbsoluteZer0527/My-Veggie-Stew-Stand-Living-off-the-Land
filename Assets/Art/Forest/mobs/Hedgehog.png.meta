@@ -121,7 +121,7 @@ TextureImporter:
         x: 419
         y: 698
         width: 78
-        height: 130
+        height: 128
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,7 +130,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: e6e54760814503048aded0bdca6c8f51
+      spriteID: 77ff6381f8d1e214ab4dc336384fe4e9
       internalID: 565521202965635644
       vertices: []
       indices: 
@@ -140,10 +140,10 @@ TextureImporter:
       name: Hedgehog_1
       rect:
         serializedVersion: 2
-        x: 127
-        y: 116
-        width: 561
-        height: 496
+        x: 145
+        y: 141
+        width: 543
+        height: 470
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -152,7 +152,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 09ae9e081ef81e94da6d5dbe699508cb
+      spriteID: 21ac3329fcccaf64184333ac1d206af7
       internalID: -1380640285
       vertices: []
       indices: 

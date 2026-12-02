@@ -118,10 +118,10 @@ TextureImporter:
       name: Bushes_0
       rect:
         serializedVersion: 2
-        x: 236
-        y: 220
-        width: 436
-        height: 384
+        x: 263
+        y: 244
+        width: 409
+        height: 358
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,7 +130,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 105bcfa880e8bb64badd255626365ade
+      spriteID: eacf8ecf6c5ae794687a3b2effa6b98f
       internalID: -5163026663965216695
       vertices: []
       indices: 
@@ -141,9 +141,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 784
-        y: 149
-        width: 408
-        height: 431
+        y: 174
+        width: 388
+        height: 397
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -152,7 +152,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6aee6191a8cc7c6439ad6d4a515d497c
+      spriteID: e73aa83d3157d79419c79f976816f593
       internalID: -268124509
       vertices: []
       indices: 
@@ -174,7 +174,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c951012f7de472b4c9c2e004a39136cf
+      spriteID: edbf1388edc0c2d40b479865cbccc9ba
       internalID: 2001867640
       vertices: []
       indices: 

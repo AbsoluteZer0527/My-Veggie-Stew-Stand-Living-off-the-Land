@@ -118,10 +118,10 @@ TextureImporter:
       name: Buttons_0
       rect:
         serializedVersion: 2
-        x: 1164
-        y: 4
-        width: 180
-        height: 129
+        x: 1165
+        y: 29
+        width: 178
+        height: 104
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -130,7 +130,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 13cd7f411d7f3454a8ffdd6ec1748f99
+      spriteID: b6a5dec565326d74ca940f7e95d7d395
       internalID: 8894201953851282084
       vertices: []
       indices: 
@@ -140,9 +140,9 @@ TextureImporter:
       name: Buttons_1
       rect:
         serializedVersion: 2
-        x: 1376
+        x: 1377
         y: 39
-        width: 180
+        width: 179
         height: 90
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
@@ -152,7 +152,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 25d12056706d88343a05e35c017932de
+      spriteID: 166023598104e0146b2636e2e649f558
       internalID: -406619840
       vertices: []
       indices: 
@@ -163,9 +163,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 1579
-        y: 28
-        width: 177
-        height: 93
+        y: 29
+        width: 176
+        height: 92
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -174,7 +174,7 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2143837090421d643b413019f2845e4f
+      spriteID: c5471a64c35e6fb4b8fda37905202e93
       internalID: 858224291
       vertices: []
       indices: 
